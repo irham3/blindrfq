@@ -4,7 +4,7 @@ BlindRFQ lets a seller get sealed quotes for a token block on BNB Chain, so nobo
 
 A seller invites up to four makers. The block size, the seller's floor, every quote and the winner stay encrypted with Zama FHE. The contract picks the best quote and settles on encrypted balances.
 
-Status: BSC testnet contracts are not deployed yet, so there is no live demo.
+Web app: https://blindrfq.vercel.app. The BSC testnet contracts are not deployed yet, so the app only shows a notice.
 
 ## Who can read what
 
@@ -35,7 +35,7 @@ Zama runs a [Confidential RFQ](https://www.zama.org/post/announcing-zama-confide
 Needs Foundry, Node 22+ and pnpm.
 
 ```sh
-git clone --recurse-submodules <repo-url> blindrfq && cd blindrfq/contracts
+git clone --recurse-submodules https://github.com/irham3/blindrfq.git blindrfq && cd blindrfq/contracts
 forge soldeer install && forge test
 cd ../web && pnpm install && cp .env.example .env && pnpm dev
 ```
