@@ -1,16 +1,34 @@
-import { ReactLenis } from "lenis/react";
+import "lenis/dist/lenis.css";
 import { useAccount } from "wagmi";
 import { Balances } from "./components/Balances";
+import { Demo } from "./components/Demo";
+import { HowItWorks } from "./components/HowItWorks";
 import { NewRequest } from "./components/NewRequest";
 import { Requests } from "./components/Requests";
+import { SmoothScroll } from "./components/SmoothScroll";
 import { Wallet } from "./components/Wallet";
 import { deployment } from "./lib/deployment";
-import { useReducedMotion } from "motion/react";
+import logo from "../../docs/brand/logo-on-dark.svg";
 
 function Desk() {
   const { address } = useAccount();
-  if (!deployment) return <p className="notice">The contracts are not deployed for this build yet.</p>;
-  if (!address) return <p className="notice">Connect a wallet on BSC testnet to sell a block or quote one.</p>;
+  if (!deployment) {
+    return (
+      <p className="notice">
+        The contracts are not deployed for this build yet, so there is nothing to trade. The example and the steps
+        above show how the desk works.
+      </p>
+    );
+  }
+  if (!address) {
+    return (
+      <p className="notice">
+        {"ethereum" in window
+          ? "Connect a wallet on BSC testnet to sell a block or quote one."
+          : "No wallet found in this browser. Install one and switch it to BSC testnet to trade here. The example above works without it."}
+      </p>
+    );
+  }
   return (
     <>
       <Balances deployment={deployment} />
@@ -21,27 +39,41 @@ function Desk() {
 }
 
 export function App() {
-  const reduced = useReducedMotion();
   return (
     <>
-      {!reduced && <ReactLenis root />}
+      <SmoothScroll />
       <header className="masthead">
-        <span className="wordmark">
-          BlindRFQ<span className="seal" aria-hidden="true" />
-        </span>
+        <a href="#top" className="wordmark">
+          <img src={logo} alt="BlindRFQ" width="132" height="28" />
+        </a>
+        <nav aria-label="Page">
+          <a href="#desk">Desk</a>
+          <a href="https://github.com/irham3/blindrfq">Code</a>
+        </nav>
         <Wallet />
       </header>
-      <main>
-        <h1>Sealed quotes for token blocks</h1>
-        <p className="lead">
-          A seller invites up to four makers. Size, floor, quotes and the winner stay encrypted on BNB Chain.
-        </p>
-        <Desk />
-        <section aria-labelledby="visible-title">
-          <h2 id="visible-title">What the chain can see</h2>
-          <p>
-            Public: who sells, who is invited, the token pair, the deadline, and every deposit and withdrawal amount.
-            Sealed: the block size, the floor, each quote, who won and at what price.
+      <main id="top">
+        <div className="hero">
+          <div className="pitch">
+            <h1>Sealed quotes for token blocks</h1>
+            <p>
+              Sell a block to up to four makers you choose. Size, floor, quotes and the winner stay encrypted on BNB
+              Chain.
+            </p>
+            <p className="hint">Built with Zama FHE. Runs on BSC testnet with test tokens.</p>
+          </div>
+          <Demo />
+        </div>
+        <HowItWorks />
+        <section id="desk" aria-labelledby="desk-title">
+          <h2 id="desk-title">The desk</h2>
+          <Desk />
+        </section>
+        <section aria-labelledby="limits-title">
+          <h2 id="limits-title">What stays public</h2>
+          <p className="limits">
+            Addresses, the token pair, the deadline and every deposit and withdrawal amount are visible to anyone. A
+            large deposit just before a request hints at its size, so deposit early and in round amounts.
           </p>
         </section>
       </main>
