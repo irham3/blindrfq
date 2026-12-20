@@ -1,23 +1,37 @@
 import { useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { BLOCK_SIZE, settle, usd, type Example } from "../lib/example";
 
 const VIEWERS = ["Anyone on chain", "Seller", "Maker B"] as const;
 type Viewer = (typeof VIEWERS)[number];
 
-/** Example figures, and who the contract's access rules let read each one after settlement. */
-const ROWS: { label: string; value: string; readers: Viewer[] }[] = [
-  { label: "Block size", value: "500 tBNBx", readers: ["Seller", "Maker B"] },
-  { label: "Seller's floor", value: "298,000 tUSD", readers: ["Seller"] },
-  { label: "Quote from maker A", value: "296,500 tUSD", readers: [] },
-  { label: "Quote from maker B", value: "301,200 tUSD", readers: ["Maker B"] },
-  { label: "Quote from maker C", value: "299,000 tUSD", readers: [] },
-  { label: "Quote from maker D", value: "297,400 tUSD", readers: [] },
-  { label: "Sale price", value: "301,200 tUSD", readers: ["Seller"] },
-  { label: "Winning maker", value: "Maker B", readers: ["Seller"] },
-  { label: "Did maker B win", value: "Yes", readers: ["Maker B"] },
-];
+function rows(example: Example): { label: string; value: string; readers: Viewer[] }[] {
+  const { quotes, best, sold } = settle(example);
+  return [
+    { label: "Block size", value: BLOCK_SIZE, readers: ["Seller", "Maker B"] },
+    { label: "Seller's floor", value: usd(example.floor), readers: ["Seller"] },
+    ...quotes.map(({ maker, total }) => ({
+      label: `Quote from maker ${maker}`,
+      value: usd(total),
+      readers: maker === "B" ? (["Maker B"] as Viewer[]) : [],
+    })),
+    { label: "Sale price", value: sold ? usd(best.total) : "No sale", readers: ["Seller"] },
+    { label: "Winning maker", value: sold ? `Maker ${best.maker}` : "Nobody", readers: ["Seller"] },
+    { label: "Did maker B win", value: sold && best.maker === "B" ? "Yes" : "No, refunded", readers: ["Maker B"] },
+  ];
+}
 
-export function Demo() {
+const SLIDERS = [
+  { key: "floor", label: "Seller's floor", min: 295_000, max: 305_000 },
+  { key: "quoteB", label: "Maker B's quote", min: 290_000, max: 305_000 },
+] as const;
+
+interface Props {
+  example: Example;
+  onChange: (example: Example) => void;
+}
+
+export function Demo({ example, onChange }: Props) {
   const [viewer, setViewer] = useState<Viewer>("Anyone on chain");
   return (
     <MotionConfig reducedMotion="user">
@@ -32,7 +46,7 @@ export function Demo() {
           ))}
         </fieldset>
         <dl aria-live="polite">
-          {ROWS.map((row) => {
+          {rows(example).map((row) => {
             const open = row.readers.includes(viewer);
             return (
               <div key={row.label}>
@@ -61,6 +75,24 @@ export function Demo() {
             );
           })}
         </dl>
+        <div className="controls">
+          {SLIDERS.map(({ key, label, min, max }) => (
+            <label key={key}>
+              <span>
+                {label} <output className="clear">{usd(example[key])}</output>
+              </span>
+              <input
+                type="range"
+                min={min}
+                max={max}
+                step={100}
+                value={example[key]}
+                onChange={(event) => onChange({ ...example, [key]: Number(event.target.value) })}
+              />
+            </label>
+          ))}
+          <p className="hint">Drag, then switch viewers. An observer's sheet never changes.</p>
+        </div>
         <figcaption>
           A simulation with example figures. Nothing is encrypted or sent here. It follows the access rules in the
           contract.

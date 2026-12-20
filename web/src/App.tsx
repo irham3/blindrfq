@@ -1,5 +1,5 @@
 import "lenis/dist/lenis.css";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useAccount } from "wagmi";
 import { Balances } from "./components/Balances";
 import { Demo } from "./components/Demo";
@@ -9,6 +9,7 @@ import { Requests } from "./components/Requests";
 import { SmoothScroll } from "./components/SmoothScroll";
 import { Wallet } from "./components/Wallet";
 import { deployment } from "./lib/deployment";
+import { INITIAL } from "./lib/example";
 import logo from "../../docs/brand/logo-on-dark.svg";
 
 const SealedLedger = lazy(() => import("./components/SealedLedger"));
@@ -42,6 +43,7 @@ function Desk() {
 }
 
 export function App() {
+  const [example, setExample] = useState(INITIAL);
   return (
     <>
       <SmoothScroll />
@@ -68,9 +70,9 @@ export function App() {
             </p>
             <p className="hint">Built with Zama FHE. Runs on BSC testnet with test tokens.</p>
           </div>
-          <Demo />
+          <Demo example={example} onChange={setExample} />
         </div>
-        <HowItWorks />
+        <HowItWorks example={example} />
         <section id="desk" aria-labelledby="desk-title">
           <h2 id="desk-title">The desk</h2>
           <Desk />
