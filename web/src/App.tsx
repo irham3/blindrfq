@@ -1,4 +1,5 @@
 import "lenis/dist/lenis.css";
+import { lazy, Suspense } from "react";
 import { useAccount } from "wagmi";
 import { Balances } from "./components/Balances";
 import { Demo } from "./components/Demo";
@@ -9,6 +10,8 @@ import { SmoothScroll } from "./components/SmoothScroll";
 import { Wallet } from "./components/Wallet";
 import { deployment } from "./lib/deployment";
 import logo from "../../docs/brand/logo-on-dark.svg";
+
+const SealedLedger = lazy(() => import("./components/SealedLedger"));
 
 function Desk() {
   const { address } = useAccount();
@@ -54,6 +57,9 @@ export function App() {
       </header>
       <main id="top">
         <div className="hero">
+          <Suspense fallback={null}>
+            <SealedLedger />
+          </Suspense>
           <div className="pitch">
             <h1>Sealed quotes for token blocks</h1>
             <p>

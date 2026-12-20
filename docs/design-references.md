@@ -37,6 +37,23 @@ https://www.coindesk.com/markets/2025/03/06/deribit-launches-block-rfq-system-to
 - Take: the quote table needs a row per maker and room for size filled.
 - Change: show partial fills only if the contracts support them.
 
+## 6. Aztec, home page
+https://aztec.network
+
+- Seen: a soft blurred mosaic fills the first screen under one large statement about moving unseen.
+- Take: the backdrop can say "something is hidden here" by itself, with very little text over it.
+- Change: hard-edged redaction blocks in perspective, not a blur. One vermilion entry carries the meaning.
+
+## 7. Zama, home page
+https://www.zama.org
+
+- Seen: a full-bleed gradient field, short headline at left, two figures in cards.
+- Take: headline on the calm left side, the product object elsewhere, backdrop edge to edge.
+- Change: dark ledger, no gradient field and no figures, since this testnet app has none to report.
+
+## The hero backdrop
+A WebGL fragment shader draws a ledger in perspective: rows of redaction blocks, a line that compares them without opening any, and one entry per pass sliding out in vermilion, the move the logo makes. It loads separately, stops when off screen, caps pixel ratio at 1.5, shows one still frame under reduced motion and falls back to ruled lines without WebGL.
+
 ## Shared rules for the build
 - Layout: one centred sheet per RFQ on near-black; terms, then quote rows, then the outcome. Reference number in the margin.
 - Type: a text face for the sheet plus tabular figures for price and size. Pick after testing three candidates on real quote rows.

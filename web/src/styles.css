@@ -19,7 +19,7 @@
   color: var(--text);
 }
 
-body { margin: 0; }
+body { margin: 0; overflow-x: clip; }
 h1, h2, h3, p, dl, ol { margin: 0; }
 h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.15; font-weight: 500; text-wrap: balance; }
 h2 { font-size: 20px; font-weight: 500; }
@@ -34,8 +34,16 @@ nav a:hover { color: var(--text); text-decoration: underline; }
 .wallet { display: flex; gap: 8px; }
 main { display: grid; gap: 96px; padding-block: 56px 96px; }
 section { display: grid; gap: 16px; scroll-margin-top: 24px; }
+/* Full-bleed backdrop. The ruled gradient is what shows without WebGL; the canvas paints over it. */
+.hero { position: relative; isolation: isolate; padding-block: 72px 96px; margin-block: -56px 0; }
+.hero::before, .ledger { position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; height: 100%; }
+.hero::before { content: ""; z-index: -2; background: repeating-linear-gradient(var(--bg) 0 39px, var(--line) 39px 40px); }
+.sheet { box-shadow: 0 24px 48px rgb(0 0 0 / 45%); }
+.masthead { position: relative; z-index: 1; }
 .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: start; }
-.pitch { display: grid; gap: 20px; padding-top: 24px; }
+.pitch { display: grid; gap: 20px; padding-top: 24px; text-shadow: 0 1px 12px var(--bg); }
+.pitch .hint { color: var(--text-2); }
+.pitch h1 { font-size: clamp(36px, 5.6vw, 68px); line-height: 1.04; }
 .pitch > p:not(.hint) { color: var(--text-2); font-size: 18px; max-width: 40ch; }
 
 /* The demo reads as a sheet of paper with parts struck out. */
@@ -106,10 +114,12 @@ dd { margin: 0; }
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .pitch { padding-top: 0; }
+  .wallet, .masthead > div { margin-left: auto; }
 }
 
 @media (max-width: 640px) {
   main { gap: 72px; padding-block: 32px 72px; }
+  .hero { margin-top: -32px; padding-block: 40px 56px; }
   .row { grid-template-columns: 72px 1fr; }
   form.inline { grid-template-columns: 1fr; }
 }
