@@ -1,6 +1,23 @@
-<img src="docs/brand/logo.svg#gh-light-mode-only" alt="BlindRFQ" width="240"><img src="docs/brand/logo-on-dark.svg#gh-dark-mode-only" alt="BlindRFQ" width="240">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-on-dark.svg">
+    <img src="docs/brand/logo.svg" alt="BlindRFQ" width="300">
+  </picture>
+</p>
 
-BlindRFQ lets a seller collect sealed quotes for a token block on BNB Chain.
+<p align="center">BlindRFQ lets a seller collect sealed quotes for a token block on BNB Chain.</p>
+
+<p align="center">
+  <a href="https://github.com/irham3/blindrfq/actions/workflows/ci.yml"><img src="https://github.com/irham3/blindrfq/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-informational" alt="MIT license"></a>
+</p>
+
+| | |
+|---|---|
+| Live page | https://blindrfq.vercel.app |
+| Demo video | Not recorded yet |
+| BSC testnet contracts | Not deployed yet |
+| For judges | [Requirements and where each is met](docs/submission.md), [threat model](THREAT-MODEL.md) |
 
 ## The problem
 
@@ -10,7 +27,7 @@ Asking for a price on a large block tells people you are about to sell it. On a 
 
 ## Try it
 
-Open https://blindrfq.vercel.app and switch the example request between "Anyone on chain", "Seller" and "Maker B". It needs no wallet.
+Open https://blindrfq.vercel.app. Drag the seller's floor or maker B's quote, then read the trade as "Anyone on chain", "Seller" or "Maker B". It needs no wallet, and that example runs only in your browser.
 
 ## How it works
 
@@ -31,6 +48,29 @@ sequenceDiagram
 If no quote reaches the floor, everything goes back and the seller learns neither a price nor a maker.
 
 Withdrawing takes two transactions: the contract checks the amount against your sealed balance, then pays out once Zama's key network proves the result. The app lists a withdrawal that stopped halfway so you can finish it.
+
+## What an observer sees
+
+| On the chain | A public OTC contract | BlindRFQ |
+|---|---|---|
+| Who sells, who is invited, the pair, the deadline | Visible | Visible |
+| Block size | Visible | Sealed |
+| Seller's floor | Visible | Sealed |
+| Each quote | Visible | Sealed |
+| Sale price and winner | Visible | Sealed |
+| Deposits and withdrawals | Visible | Visible |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    B["Web app (browser)"] -- encrypts values --> R["Zama relayer"]
+    B -- transactions --> C["BlindRFQ contract on BSC testnet"]
+    C -- encrypted operations --> F["Zama FHEVM coprocessor"]
+    B -- asks to decrypt, signed by the wallet --> R
+    R --> K["Zama key management service"]
+    K -- signed result for withdrawals --> C
+```
 
 ## Who can read what
 
@@ -72,19 +112,16 @@ Zama runs a [Confidential RFQ](https://www.zama.org/post/announcing-zama-confide
 Needs Foundry, Node 22+ and pnpm.
 
 ```sh
-git clone --recurse-submodules https://github.com/irham3/blindrfq.git blindrfq && cd blindrfq/contracts
-forge soldeer install && forge test
-cd ../web && pnpm install && cp .env.example .env && pnpm dev
+git clone --recurse-submodules https://github.com/irham3/blindrfq.git && cd blindrfq
+(cd contracts && forge soldeer install && forge test)
+(cd web && pnpm install && cp .env.example .env && pnpm dev)
 ```
 
-Deploy to BSC testnet with a throwaway wallet funded with test BNB:
+To deploy, copy `.env.example` to `.env`, add a throwaway testnet key, then run this from `contracts/` and put the three printed addresses in `web/.env`:
 
 ```sh
-cd contracts
-forge script script/Deploy.s.sol --rpc-url bnb_smart_chain_testnet --private-key "$DEPLOYER_PRIVATE_KEY" --broadcast
+set -a && . ../.env && set +a && forge script script/Deploy.s.sol --rpc-url bnb_smart_chain_testnet --private-key "$DEPLOYER_PRIVATE_KEY" --broadcast
 ```
-
-Put the three printed addresses in `web/.env`.
 
 ## Layout
 
@@ -94,3 +131,13 @@ Put the three printed addresses in `web/.env`.
 ## Addresses
 
 No contracts are deployed yet.
+
+No transaction hashes yet for the same reason.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) and [THREAT-MODEL.md](THREAT-MODEL.md). Nothing here is audited.
+
+## License
+
+[MIT](LICENSE)
