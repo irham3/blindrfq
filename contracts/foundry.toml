@@ -1,0 +1,18 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+libs = ["lib", "dependencies"]
+solc_version = "0.8.24"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 200
+
+[rpc_endpoints]
+bnb_smart_chain_testnet = "${BSC_TESTNET_RPC_URL}"
+
+[dependencies]
+"@fhevm-solidity" = "0.14.9"
+
+[soldeer]
+remappings_generate = false

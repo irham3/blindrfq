@@ -1,0 +1,72 @@
+import { useRef, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { useDecryptValues, useGrantPermit, useHasPermit } from "@zama-fhe/react-sdk";
+import type { Hex } from "viem";
+import { deployment } from "../lib/deployment";
+import { fromUnits } from "../lib/amount";
+
+gsap.registerPlugin(useGSAP);
+
+const ZERO_HANDLE = `0x${"0".repeat(64)}`;
+
+interface Props {
+  handle: Hex | undefined;
+  /** How to print the clear value. Defaults to a token amount. */
+  format?: (value: bigint | boolean) => string;
+}
+
+/**
+ * An encrypted value, shown as a redaction bar until the connected wallet opens it.
+ * The bar is the product's signature: what you see is what the chain sees.
+ */
+export function Sealed({ handle, format }: Props) {
+  const [open, setOpen] = useState(false);
+  const bar = useRef<HTMLSpanElement>(null);
+  const contracts = deployment ? [deployment.desk] : [];
+  const permit = useHasPermit({ contractAddresses: contracts });
+  const grant = useGrantPermit();
+  const readable = handle !== undefined && handle !== ZERO_HANDLE;
+  const values = useDecryptValues(
+    readable && deployment ? [{ encryptedValue: handle, contractAddress: deployment.desk }] : [],
+    { enabled: open && permit.data === true },
+  );
+  const clear = readable ? values.data?.[handle] : undefined;
+
+  useGSAP(
+    () => {
+      if (clear === undefined || !bar.current) return;
+      gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(bar.current, { clipPath: "inset(0 100% 0 0)", duration: 0.45, ease: "power2.out" });
+      });
+    },
+    { dependencies: [clear] },
+  );
+
+  if (!readable) return <span className="muted">none yet</span>;
+  if (clear !== undefined && typeof clear !== "string") {
+    const value = typeof clear === "boolean" ? clear : BigInt(clear);
+    return (
+      <span ref={bar} className="clear">
+        {format ? format(value) : fromUnits(BigInt(value))}
+      </span>
+    );
+  }
+
+  function unseal() {
+    setOpen(true);
+    if (permit.data === false) grant.mutate(contracts);
+  }
+
+  const error = grant.error ?? values.error;
+  const pending = open && !error;
+  return (
+    <span className="sealed">
+      <span className="bar" aria-hidden="true" />
+      <button type="button" className="link" onClick={unseal} disabled={pending}>
+        {pending ? "Unsealing" : error ? "Retry" : "Unseal"}
+      </button>
+      {error && <span className="failed">{error.message.split("\n")[0]}</span>}
+    </span>
+  );
+}

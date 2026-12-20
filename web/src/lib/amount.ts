@@ -1,0 +1,21 @@
+import { formatUnits, parseUnits } from "viem";
+
+export const DECIMALS = 6;
+const MAX_UINT64 = 2n ** 64n - 1n;
+
+/** Parse a user-typed token amount into base units, or throw a message fit to show. */
+export function toUnits(text: string): bigint {
+  const trimmed = text.trim();
+  if (!/^\d+(\.\d{1,6})?$/.test(trimmed)) throw new Error("Enter a positive number with up to 6 decimals");
+  const units = parseUnits(trimmed, DECIMALS);
+  if (units === 0n || units > MAX_UINT64) throw new Error("Amount is out of range");
+  return units;
+}
+
+export function fromUnits(units: bigint): string {
+  return Number(formatUnits(units, DECIMALS)).toLocaleString("en-US", { maximumFractionDigits: DECIMALS });
+}
+
+export function shortAddress(address: string): string {
+  return `${address.slice(0, 6)}…${address.slice(-4)}`;
+}

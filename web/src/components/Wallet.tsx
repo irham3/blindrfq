@@ -1,0 +1,34 @@
+import { useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
+import { bscTestnet } from "viem/chains";
+import { shortAddress } from "../lib/amount";
+
+export function Wallet() {
+  const { address, chainId } = useAccount();
+  const { connect, connectors, error } = useConnect();
+  const { disconnect } = useDisconnect();
+  const { switchChain } = useSwitchChain();
+  const connector = connectors[0];
+
+  if (!address) {
+    return (
+      <div>
+        <button type="button" disabled={!connector} onClick={() => connector && connect({ connector })}>
+          Connect wallet
+        </button>
+        {error && <p className="failed">{error.message.split("\n")[0]}</p>}
+      </div>
+    );
+  }
+  return (
+    <div className="wallet">
+      {chainId !== bscTestnet.id && (
+        <button type="button" onClick={() => switchChain({ chainId: bscTestnet.id })}>
+          Switch to BSC testnet
+        </button>
+      )}
+      <button type="button" className="quiet" onClick={() => disconnect()}>
+        {shortAddress(address)} · Disconnect
+      </button>
+    </div>
+  );
+}
