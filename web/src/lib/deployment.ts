@@ -1,4 +1,4 @@
-import { isAddress, type Address } from "viem";
+import { getAddress, isAddress, type Address } from "viem";
 
 interface Token {
   address: Address;
@@ -14,7 +14,11 @@ export interface Deployment {
 function read(): Deployment | null {
   const { VITE_DESK_ADDRESS: desk, VITE_BASE_ADDRESS: base, VITE_QUOTE_ADDRESS: quote } = import.meta.env;
   if (!desk || !base || !quote || !isAddress(desk) || !isAddress(base) || !isAddress(quote)) return null;
-  return { desk, base: { address: base, symbol: "tBNBx" }, quote: { address: quote, symbol: "tUSD" } };
+  return {
+    desk: getAddress(desk),
+    base: { address: getAddress(base), symbol: "tBNBx" },
+    quote: { address: getAddress(quote), symbol: "tUSD" },
+  };
 }
 
 export const deployment = read();

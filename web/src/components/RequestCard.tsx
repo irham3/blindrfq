@@ -33,7 +33,10 @@ export function RequestCard({ deployment, id }: { deployment: Deployment; id: bi
   const handles = reads.data?.[1].result;
   if (!request || !handles) return null;
 
-  const [taker, , , deadline, settled, makers] = request;
+  const [taker, baseToken, quoteToken, deadline, settled, makers] = request;
+  // Anyone can open a request with any token pair. Showing one with other tokens under our
+  // symbols could talk a maker into paying for a worthless block, so only our pair is listed.
+  if (baseToken !== deployment.base.address || quoteToken !== deployment.quote.address) return null;
   const [size, floor, best, bestIndex, filled] = handles;
   const isTaker = taker === address;
   const isMaker = address !== undefined && makers.includes(address);
