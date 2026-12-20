@@ -20,6 +20,7 @@ interface IERC20Minimal {
 ///      Encrypted: balances held here, block size, reserve, quotes, best quote, winner and fill flag.
 contract BlindRFQ is ZamaMultiChainConfig {
     uint8 public constant MAX_MAKERS = 4;
+    uint256 public constant MAX_WINDOW = 1 days;
 
     struct Request {
         address taker;
@@ -84,6 +85,7 @@ contract BlindRFQ is ZamaMultiChainConfig {
     error DuplicateMaker();
     error SameToken();
     error DeadlineInPast();
+    error DeadlineTooFar();
     error UnknownRequest();
     error NotInvited();
     error AlreadyQuoted();
@@ -187,6 +189,11 @@ contract BlindRFQ is ZamaMultiChainConfig {
         r.filled = filled;
         FHE.allowThis(filled);
         FHE.allow(filled, r.taker);
+        // Quotes below the floor stay private: without a sale the seller learns no price and no maker.
+        r.best = FHE.select(filled, r.best, zero);
+        r.bestIndex = FHE.select(filled, r.bestIndex, FHE.asEuint8(0));
+        FHE.allowThis(r.best);
+        FHE.allowThis(r.bestIndex);
         FHE.allow(r.best, r.taker);
         FHE.allow(r.bestIndex, r.taker);
 
@@ -300,6 +307,9 @@ contract BlindRFQ is ZamaMultiChainConfig {
         if (params.baseToken == params.quoteToken) revert SameToken();
         // forge-lint: disable-next-line(block-timestamp)
         if (params.deadline <= block.timestamp) revert DeadlineInPast();
+        // A quote stays escrowed until settlement, so a far deadline would lock a maker's funds.
+        // forge-lint: disable-next-line(block-timestamp)
+        if (params.deadline > block.timestamp + MAX_WINDOW) revert DeadlineTooFar();
         uint256 makerCount = params.makers.length;
         if (makerCount == 0 || makerCount > MAX_MAKERS) revert BadMakerCount();
         bool duplicate = false;

@@ -153,6 +153,16 @@ contract BlindRFQModelTest is TestFhevm {
         desk.settle(id);
     }
 
+    function test_quotingWindowIsBounded() public {
+        address[] memory list = new address[](1);
+        list[0] = makers[0];
+        (externalEuint64 s, externalEuint64 r, bytes memory proof) = _encryptPair(1e6, 1e6, taker);
+        uint64 tooFar = uint64(vm.getBlockTimestamp() + desk.MAX_WINDOW() + 1);
+        vm.prank(taker);
+        vm.expectRevert(BlindRFQ.DeadlineTooFar.selector);
+        desk.createRequest(_params(list, tooFar), s, r, proof);
+    }
+
     function test_createRequestValidation() public {
         address[] memory list = new address[](2);
         list[0] = makers[0];

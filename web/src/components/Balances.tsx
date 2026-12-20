@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDecryptPublicValues } from "@zama-fhe/react-sdk";
-import { useAccount, usePublicClient, useReadContract } from "wagmi";
+import { useAccount, usePublicClient, useReadContract, useReadContracts } from "wagmi";
 import { parseEventLogs, type Address } from "viem";
 import { blindRFQAbi } from "../abi/BlindRFQ";
 import { mockTokenAbi } from "../abi/MockToken";
@@ -37,6 +37,24 @@ function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symb
     });
   }
 
+  const readWithdrawal = useWithdrawalReader(desk);
+  const unfinished = useUnfinishedWithdrawals(desk, token);
+
+  async function finalize(id: bigint, step: (text: string) => void) {
+    step("Waiting for the key network to prove the check");
+    const [, , , approved] = await readWithdrawal(id);
+    const proof = await proveDecryption.mutateAsync([approved]);
+    step("Paying out");
+    await send({
+      address: desk,
+      abi: blindRFQAbi,
+      functionName: "finalizeWithdrawal",
+      args: [id, proof.abiEncodedClearValues, proof.decryptionProof],
+    });
+    await unfinished.refetch();
+    if (proof.clearValues[approved] !== true) throw new Error("Refused: your sealed balance is lower than the amount");
+  }
+
   function withdraw() {
     action.run(async (step) => {
       const units = toUnits(amount);
@@ -44,22 +62,9 @@ function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symb
       const receipt = await send({ address: desk, abi: blindRFQAbi, functionName: "requestWithdrawal", args: [token, units] });
       const [event] = parseEventLogs({ abi: blindRFQAbi, logs: receipt.logs, eventName: "WithdrawalRequested" });
       if (!event) throw new Error("Withdrawal event missing from the receipt");
-      const id = event.args.withdrawalId;
-      step("Waiting for the key network to prove the check");
-      const [, , , approved] = await readWithdrawal(id);
-      const proof = await proveDecryption.mutateAsync([approved]);
-      step("Paying out");
-      await send({
-        address: desk,
-        abi: blindRFQAbi,
-        functionName: "finalizeWithdrawal",
-        args: [id, proof.abiEncodedClearValues, proof.decryptionProof],
-      });
-      if (proof.clearValues[approved] !== true) throw new Error("Refused: your sealed balance is lower than the amount");
+      await finalize(event.args.withdrawalId, step);
     });
   }
-
-  const readWithdrawal = useWithdrawalReader(desk);
 
   return (
     <div className="row">
@@ -75,9 +80,42 @@ function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symb
       <button type="button" className="quiet" onClick={withdraw} disabled={action.busy}>
         Withdraw
       </button>
+      {unfinished.ids.map((id) => (
+        <p key={id.toString()} className="status">
+          Withdrawal {id.toString()} was started and not paid out.{" "}
+          <button type="button" className="link" disabled={action.busy} onClick={() => action.run((step) => finalize(id, step))}>
+            Finish it
+          </button>
+        </p>
+      ))}
       <Status action={action} />
     </div>
   );
+}
+
+/** Step 1 already took the amount from the sealed balance, so a stopped step 2 must stay reachable. */
+function useUnfinishedWithdrawals(desk: Address, token: Address) {
+  const { address } = useAccount();
+  const count = useReadContract({ address: desk, abi: blindRFQAbi, functionName: "withdrawalCount" });
+  // Reads every withdrawal: fine for a testnet desk, a mainnet one would index the events.
+  const all = useReadContracts({
+    contracts: Array.from({ length: Number(count.data ?? 0n) }, (_, index) => ({
+      address: desk,
+      abi: blindRFQAbi,
+      functionName: "getWithdrawal" as const,
+      args: [BigInt(index + 1)] as const,
+    })),
+  });
+  const ids = (all.data ?? []).flatMap((entry, index) => {
+    if (!entry.result) return [];
+    const [account, asset, , , done] = entry.result;
+    return account === address && asset === token && !done ? [BigInt(index + 1)] : [];
+  });
+  const refetch = async () => {
+    await count.refetch();
+    await all.refetch();
+  };
+  return { ids, refetch };
 }
 
 function useWithdrawalReader(desk: Address) {
