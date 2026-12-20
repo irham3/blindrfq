@@ -56,4 +56,13 @@ contract SenyapRFQDepositTest is TestFhevm {
         desk.deposit(address(token), 1);
         vm.stopPrank();
     }
+
+    function test_directTransferCannotBlockDeposits() public {
+        LooseToken token = new LooseToken(0);
+        token.mint(address(desk), uint256(type(uint64).max) + 1); // donation past the cap
+        token.mint(alice, 1_000e6);
+        vm.prank(alice);
+        desk.deposit(address(token), 1_000e6);
+        assertEq(desk.totalCredited(address(token)), 1_000e6);
+    }
 }

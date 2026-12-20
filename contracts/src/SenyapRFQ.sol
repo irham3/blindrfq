@@ -56,6 +56,8 @@ contract SenyapRFQ is ZamaMultiChainConfig {
     mapping(uint256 requestId => mapping(address maker => bool)) public hasQuoted;
     mapping(uint256 requestId => mapping(address maker => ebool)) private _won;
     mapping(uint256 withdrawalId => Withdrawal) private _withdrawals;
+    /// @notice Tokens credited to encrypted balances and not yet paid out, per token.
+    mapping(address token => uint256) public totalCredited;
 
     uint256 public requestCount;
     uint256 public withdrawalCount;
@@ -96,18 +98,22 @@ contract SenyapRFQ is ZamaMultiChainConfig {
     // ----------------------------------------------------------------- balances
 
     /// @notice Move public tokens into the desk. The amount is public; everything after it is not.
-    /// @dev Encrypted balances are 64-bit and wrap on overflow, so the desk never holds more than
+    /// @dev Encrypted balances are 64-bit and wrap on overflow, so the desk never credits more than
     ///      `type(uint64).max` of a token: the sum of all balances and escrows then always fits.
-    ///      Tokens that deliver less than `amount` (fee-on-transfer, rebasing down) are refused.
+    ///      The cap counts credited tokens, not the raw token balance, so a direct transfer to the
+    ///      desk cannot block deposits. Tokens that deliver less than `amount` are refused.
+    ///      Built for 6-decimal tokens; an 18-decimal token would cap near 18 whole units.
     function deposit(address token, uint64 amount) external {
         if (amount == 0) revert ZeroAmount();
+        uint256 credited = totalCredited[token] + amount;
+        if (credited > type(uint64).max) revert DepositCapExceeded();
+        totalCredited[token] = credited;
         emit Deposited(msg.sender, token, amount);
         IERC20Minimal erc20 = IERC20Minimal(token);
         uint256 held = erc20.balanceOf(address(this));
         if (!erc20.transferFrom(msg.sender, address(this), amount)) revert TransferFailed();
         uint256 heldAfter = erc20.balanceOf(address(this));
         if (heldAfter - held != amount) revert UnsupportedToken();
-        if (heldAfter > type(uint64).max) revert DepositCapExceeded();
         _credit(msg.sender, token, FHE.asEuint64(amount));
     }
 
@@ -238,7 +244,9 @@ contract SenyapRFQ is ZamaMultiChainConfig {
         handles[0] = FHE.toBytes32(w.approved);
         FHE.checkSignatures(handles, abiEncodedCleartexts, decryptionProof); // reverts, and drops the event, on a forged cleartext
 
-        if (approved && !IERC20Minimal(w.token).transfer(w.account, w.amount)) revert TransferFailed();
+        if (!approved) return;
+        totalCredited[w.token] -= w.amount;
+        if (!IERC20Minimal(w.token).transfer(w.account, w.amount)) revert TransferFailed();
     }
 
     // ----------------------------------------------------------------- views
