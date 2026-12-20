@@ -1,0 +1,35 @@
+{
+  "name": "blindrfq-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "@nymproject/mix-fetch": "^3.1.2",
+    "@tanstack/react-query": "^5.108.9",
+    "@zama-fhe/react-sdk": "3.9.2",
+    "@zama-fhe/sdk": "3.9.2",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.32",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "viem": "^2.58.14",
+    "wagmi": "^3.7.12"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.97.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.3"
+  }
+}
