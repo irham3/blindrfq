@@ -7,6 +7,7 @@ import {ZamaMultiChainConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 interface IERC20Minimal {
     function transfer(address to, uint256 amount) external returns (bool);
     function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
 }
 
 /// @title SenyapRFQ
@@ -89,14 +90,24 @@ contract SenyapRFQ is ZamaMultiChainConfig {
     error AlreadySettled();
     error UnknownWithdrawal();
     error WithdrawalDone();
+    error UnsupportedToken();
+    error DepositCapExceeded();
 
     // ----------------------------------------------------------------- balances
 
     /// @notice Move public tokens into the desk. The amount is public; everything after it is not.
+    /// @dev Encrypted balances are 64-bit and wrap on overflow, so the desk never holds more than
+    ///      `type(uint64).max` of a token: the sum of all balances and escrows then always fits.
+    ///      Tokens that deliver less than `amount` (fee-on-transfer, rebasing down) are refused.
     function deposit(address token, uint64 amount) external {
         if (amount == 0) revert ZeroAmount();
         emit Deposited(msg.sender, token, amount);
-        if (!IERC20Minimal(token).transferFrom(msg.sender, address(this), amount)) revert TransferFailed();
+        IERC20Minimal erc20 = IERC20Minimal(token);
+        uint256 held = erc20.balanceOf(address(this));
+        if (!erc20.transferFrom(msg.sender, address(this), amount)) revert TransferFailed();
+        uint256 heldAfter = erc20.balanceOf(address(this));
+        if (heldAfter - held != amount) revert UnsupportedToken();
+        if (heldAfter > type(uint64).max) revert DepositCapExceeded();
         _credit(msg.sender, token, FHE.asEuint64(amount));
     }
 
