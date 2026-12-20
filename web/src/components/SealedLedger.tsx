@@ -56,7 +56,7 @@ void main() {
   color = mix(color, vermilion, rule * 0.55);
 
   // Keep the reading side and the far edge quiet so text stays legible.
-  float quiet = smoothstep(0.18, 0.72, uv.x) * 0.85 + 0.15;
+  float quiet = 0.35 + 0.65 * smoothstep(0.08, 0.42, abs(uv.x - 0.5));
   float fade = quiet * smoothstep(1.0, 0.55, uv.y) * smoothstep(0.0, 0.18, uv.y);
   gl_FragColor = vec4(mix(ground, color, fade), 1.0);
 }`;

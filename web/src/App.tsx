@@ -1,6 +1,7 @@
 import "lenis/dist/lenis.css";
 import { lazy, Suspense, useState } from "react";
 import { useAccount } from "wagmi";
+import { Access } from "./components/Access";
 import { Balances } from "./components/Balances";
 import { Demo } from "./components/Demo";
 import { HowItWorks } from "./components/HowItWorks";
@@ -64,25 +65,23 @@ export function App() {
           </Suspense>
           <div className="pitch">
             <h1>Sealed quotes for token blocks</h1>
-            <p>
-              Sell a block to up to four makers you choose. Size, floor, quotes and the winner stay encrypted on BNB
-              Chain.
-            </p>
-            <p className="hint">Built with Zama FHE. Runs on BSC testnet with test tokens.</p>
+            <p>Size, floor, quotes and the winner stay encrypted on BNB Chain.</p>
           </div>
           <Demo example={example} onChange={setExample} />
         </div>
         <HowItWorks example={example} />
-        <section id="desk" aria-labelledby="desk-title">
+        <section id="desk" className="band" aria-labelledby="desk-title">
           <h2 id="desk-title">The desk</h2>
           <Desk />
         </section>
-        <section aria-labelledby="limits-title">
+        <Access />
+        <section className="reading" aria-labelledby="limits-title">
           <h2 id="limits-title">What stays public</h2>
-          <p className="limits">
+          <p>
             Addresses, the token pair, the deadline and every deposit and withdrawal amount are visible to anyone. A
             large deposit just before a request hints at its size, so deposit early and in round amounts.
           </p>
+          <p className="hint">Built with Zama FHE. Runs on BSC testnet with test tokens.</p>
         </section>
       </main>
     </>
