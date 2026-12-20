@@ -1,33 +1,50 @@
-import { useState } from "react";
-import { useEncrypt } from "@zama-fhe/react-sdk";
+import { ReactLenis } from "lenis/react";
+import { useAccount } from "wagmi";
+import { Balances } from "./components/Balances";
+import { NewRequest } from "./components/NewRequest";
+import { Requests } from "./components/Requests";
+import { Wallet } from "./components/Wallet";
+import { deployment } from "./lib/deployment";
+import { useReducedMotion } from "motion/react";
 
-// Spike S2: prove the browser can encrypt a euint64 for chain 97 through the Zama testnet relayer.
-// Any well-formed addresses work for encryption; decryption needs a deployed contract and is tested after deploy.
-const SPIKE_CONTRACT = "0x0000000000000000000000000000000000000001";
-const SPIKE_USER = "0x0000000000000000000000000000000000000002";
+function Desk() {
+  const { address } = useAccount();
+  if (!deployment) return <p className="notice">The contracts are not deployed for this build yet.</p>;
+  if (!address) return <p className="notice">Connect a wallet on BSC testnet to sell a block or quote one.</p>;
+  return (
+    <>
+      <Balances deployment={deployment} />
+      <NewRequest deployment={deployment} />
+      <Requests deployment={deployment} />
+    </>
+  );
+}
 
 export function App() {
-  const encrypt = useEncrypt();
-  const [result, setResult] = useState<string>("");
-
-  async function run() {
-    const started = performance.now();
-    const out = await encrypt.mutateAsync({
-      values: [{ value: 42n, type: "euint64" }],
-      contractAddress: SPIKE_CONTRACT,
-      userAddress: SPIKE_USER,
-    });
-    const ms = Math.round(performance.now() - started);
-    setResult(`handles=${out.encryptedValues.length} proofBytes=${(out.inputProof.length - 2) / 2} ms=${ms}`);
-  }
-
+  const reduced = useReducedMotion();
   return (
-    <main>
-      <h1>BlindRFQ spike S2</h1>
-      <button type="button" onClick={() => void run()} disabled={encrypt.isPending}>
-        Encrypt 42 as euint64
-      </button>
-      <output id="spike-result">{encrypt.error ? `error: ${encrypt.error.message}` : result}</output>
-    </main>
+    <>
+      {!reduced && <ReactLenis root />}
+      <header className="masthead">
+        <span className="wordmark">
+          BlindRFQ<span className="seal" aria-hidden="true" />
+        </span>
+        <Wallet />
+      </header>
+      <main>
+        <h1>Sealed quotes for token blocks</h1>
+        <p className="lead">
+          A seller invites up to four makers. Size, floor, quotes and the winner stay encrypted on BNB Chain.
+        </p>
+        <Desk />
+        <section aria-labelledby="visible-title">
+          <h2 id="visible-title">What the chain can see</h2>
+          <p>
+            Public: who sells, who is invited, the token pair, the deadline, and every deposit and withdrawal amount.
+            Sealed: the block size, the floor, each quote, who won and at what price.
+          </p>
+        </section>
+      </main>
+    </>
   );
 }
