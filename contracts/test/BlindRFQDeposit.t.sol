@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {TestFhevm} from "@fhevm/forge/TestFhevm.sol";
-import {SenyapRFQ} from "../src/SenyapRFQ.sol";
+import {BlindRFQ} from "../src/BlindRFQ.sol";
 
 /// @dev Test-only token: free mint, optional transfer fee.
 contract LooseToken {
@@ -30,20 +30,20 @@ contract LooseToken {
     }
 }
 
-contract SenyapRFQDepositTest is TestFhevm {
-    SenyapRFQ internal desk;
+contract BlindRFQDepositTest is TestFhevm {
+    BlindRFQ internal desk;
     address internal alice = makeAddr("alice");
 
     function setUp() public override {
         super.setUp();
-        desk = new SenyapRFQ();
+        desk = new BlindRFQ();
     }
 
     function test_feeOnTransferTokenRefused() public {
         LooseToken token = new LooseToken(100); // 1% fee
         token.mint(alice, 1_000e6);
         vm.prank(alice);
-        vm.expectRevert(SenyapRFQ.UnsupportedToken.selector);
+        vm.expectRevert(BlindRFQ.UnsupportedToken.selector);
         desk.deposit(address(token), 1_000e6);
     }
 
@@ -52,7 +52,7 @@ contract SenyapRFQDepositTest is TestFhevm {
         token.mint(alice, uint256(type(uint64).max) + 1);
         vm.startPrank(alice);
         desk.deposit(address(token), type(uint64).max);
-        vm.expectRevert(SenyapRFQ.DepositCapExceeded.selector);
+        vm.expectRevert(BlindRFQ.DepositCapExceeded.selector);
         desk.deposit(address(token), 1);
         vm.stopPrank();
     }

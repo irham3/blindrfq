@@ -5,15 +5,15 @@ import {externalEuint64} from "encrypted-types/EncryptedTypes.sol";
 import {ebool, euint8, euint64} from "@fhevm/solidity/lib/FHE.sol";
 import {TestFhevm} from "@fhevm/forge/TestFhevm.sol";
 import {EncryptedInput, LibEncryptedInput} from "@fhevm/forge/LibEncryptedInput.sol";
-import {SenyapRFQ} from "../src/SenyapRFQ.sol";
+import {BlindRFQ} from "../src/BlindRFQ.sol";
 import {MockToken} from "../src/MockToken.sol";
 
 /// @notice Failure paths, edge cases, and a randomized RFQ checked against a plain model.
 ///         Token conservation is asserted right after every action, not only at the end.
-contract SenyapRFQModelTest is TestFhevm {
+contract BlindRFQModelTest is TestFhevm {
     using LibEncryptedInput for EncryptedInput;
 
-    SenyapRFQ internal desk;
+    BlindRFQ internal desk;
     MockToken internal base;
     MockToken internal quote;
 
@@ -26,7 +26,7 @@ contract SenyapRFQModelTest is TestFhevm {
 
     function setUp() public override {
         super.setUp();
-        desk = new SenyapRFQ();
+        desk = new BlindRFQ();
         base = new MockToken("Test BNB", "tBNBx");
         quote = new MockToken("Test USD", "tUSD");
         for (uint256 i; i < 4; ++i) {
@@ -130,7 +130,7 @@ contract SenyapRFQModelTest is TestFhevm {
         _quote(id, 0, 900e6);
         (externalEuint64 q, bytes memory proof) = encryptUint64(950e6, address(desk), makers[0]);
         vm.prank(makers[0]);
-        vm.expectRevert(SenyapRFQ.AlreadyQuoted.selector);
+        vm.expectRevert(BlindRFQ.AlreadyQuoted.selector);
         desk.submitQuote(id, q, proof);
     }
 
@@ -139,17 +139,17 @@ contract SenyapRFQModelTest is TestFhevm {
         (externalEuint64 q, bytes memory proof) = encryptUint64(900e6, address(desk), makers[0]);
         vm.warp(vm.getBlockTimestamp() + 1 hours);
         vm.prank(makers[0]);
-        vm.expectRevert(SenyapRFQ.QuotingClosed.selector);
+        vm.expectRevert(BlindRFQ.QuotingClosed.selector);
         desk.submitQuote(id, q, proof);
     }
 
     function test_settleTimingAndOnce() public {
         uint256 id = _request(1_000e6, 1, 2);
-        vm.expectRevert(SenyapRFQ.QuotingOpen.selector);
+        vm.expectRevert(BlindRFQ.QuotingOpen.selector);
         desk.settle(id);
         vm.warp(vm.getBlockTimestamp() + 1 hours);
         desk.settle(id);
-        vm.expectRevert(SenyapRFQ.AlreadySettled.selector);
+        vm.expectRevert(BlindRFQ.AlreadySettled.selector);
         desk.settle(id);
     }
 
@@ -161,14 +161,14 @@ contract SenyapRFQModelTest is TestFhevm {
         uint64 deadline = uint64(vm.getBlockTimestamp() + 30 minutes);
 
         vm.startPrank(taker);
-        vm.expectRevert(SenyapRFQ.DuplicateMaker.selector);
+        vm.expectRevert(BlindRFQ.DuplicateMaker.selector);
         desk.createRequest(_params(list, deadline), s, r, proof);
 
-        vm.expectRevert(SenyapRFQ.BadMakerCount.selector);
+        vm.expectRevert(BlindRFQ.BadMakerCount.selector);
         desk.createRequest(_params(new address[](0), deadline), s, r, proof);
 
         list[1] = makers[1];
-        vm.expectRevert(SenyapRFQ.DeadlineInPast.selector);
+        vm.expectRevert(BlindRFQ.DeadlineInPast.selector);
         desk.createRequest(_params(list, uint64(vm.getBlockTimestamp())), s, r, proof);
         vm.stopPrank();
     }
@@ -179,7 +179,7 @@ contract SenyapRFQModelTest is TestFhevm {
         (,,, ebool flag,) = desk.getWithdrawal(wid);
         (bool ok, bytes memory proof) = decryptPublicWithSignatures(flag);
         desk.finalizeWithdrawal(wid, abi.encode(ok), proof);
-        vm.expectRevert(SenyapRFQ.WithdrawalDone.selector);
+        vm.expectRevert(BlindRFQ.WithdrawalDone.selector);
         desk.finalizeWithdrawal(wid, abi.encode(ok), proof);
     }
 
@@ -224,8 +224,8 @@ contract SenyapRFQModelTest is TestFhevm {
         id = desk.createRequest(_params(list, uint64(vm.getBlockTimestamp() + 30 minutes)), s, r, proof);
     }
 
-    function _params(address[] memory list, uint64 deadline) internal view returns (SenyapRFQ.RequestParams memory) {
-        return SenyapRFQ.RequestParams({
+    function _params(address[] memory list, uint64 deadline) internal view returns (BlindRFQ.RequestParams memory) {
+        return BlindRFQ.RequestParams({
             baseToken: address(base), quoteToken: address(quote), deadline: deadline, makers: list
         });
     }

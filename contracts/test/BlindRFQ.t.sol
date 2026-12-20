@@ -5,12 +5,12 @@ import {externalEuint64} from "encrypted-types/EncryptedTypes.sol";
 import {ebool, euint8, euint64} from "@fhevm/solidity/lib/FHE.sol";
 import {TestFhevm} from "@fhevm/forge/TestFhevm.sol";
 import {EncryptedInput, LibEncryptedInput} from "@fhevm/forge/LibEncryptedInput.sol";
-import {SenyapRFQ} from "../src/SenyapRFQ.sol";
+import {BlindRFQ} from "../src/BlindRFQ.sol";
 import {MockToken} from "../src/MockToken.sol";
 
-contract SenyapRFQTest is TestFhevm {
+contract BlindRFQTest is TestFhevm {
     using LibEncryptedInput for EncryptedInput;
-    SenyapRFQ internal desk;
+    BlindRFQ internal desk;
     MockToken internal base;
     MockToken internal quote;
 
@@ -23,7 +23,7 @@ contract SenyapRFQTest is TestFhevm {
 
     function setUp() public override {
         super.setUp();
-        desk = new SenyapRFQ();
+        desk = new BlindRFQ();
         base = new MockToken("Test BNB", "tBNBx");
         quote = new MockToken("Test USD", "tUSD");
         _fund(taker, base, 100_000e6);
@@ -86,7 +86,7 @@ contract SenyapRFQTest is TestFhevm {
         uint256 id = _createRequest(BLOCK, 1e6);
         (externalEuint64 q, bytes memory proof) = encryptUint64(1e6, address(desk), outsider);
         vm.prank(outsider);
-        vm.expectRevert(SenyapRFQ.NotInvited.selector);
+        vm.expectRevert(BlindRFQ.NotInvited.selector);
         desk.submitQuote(id, q, proof);
     }
 
@@ -138,7 +138,7 @@ contract SenyapRFQTest is TestFhevm {
     function _createRequestWith(uint64 size, uint64 reserve, address[] memory makers) internal returns (uint256 id) {
         (externalEuint64 encSize, externalEuint64 encReserve, bytes memory proof) = _encryptPair(size, reserve, taker);
         vm.prank(taker);
-        SenyapRFQ.RequestParams memory params = SenyapRFQ.RequestParams({
+        BlindRFQ.RequestParams memory params = BlindRFQ.RequestParams({
             baseToken: address(base),
             quoteToken: address(quote),
             deadline: uint64(vm.getBlockTimestamp() + 30 minutes),

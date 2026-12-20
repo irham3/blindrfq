@@ -10,7 +10,7 @@ interface IERC20Minimal {
     function balanceOf(address account) external view returns (uint256);
 }
 
-/// @title SenyapRFQ
+/// @title BlindRFQ
 /// @notice Sealed request-for-quote desk for OTC block trades on BNB Smart Chain.
 ///         A taker offers a block of a base token to a short list of market makers. The block size, the
 ///         taker's reserve price, every maker's quote and the winner stay encrypted with Zama FHE.
@@ -18,7 +18,7 @@ interface IERC20Minimal {
 ///         who won or at what price. Only the parties can decrypt what concerns them.
 /// @dev Public on chain: token addresses, the maker list, the deadline, deposits and withdrawals.
 ///      Encrypted: balances held here, block size, reserve, quotes, best quote, winner and fill flag.
-contract SenyapRFQ is ZamaMultiChainConfig {
+contract BlindRFQ is ZamaMultiChainConfig {
     uint8 public constant MAX_MAKERS = 4;
 
     struct Request {
