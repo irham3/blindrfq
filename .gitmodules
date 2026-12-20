@@ -1,0 +1,9 @@
+[submodule "contracts/dependencies/forge-std"]
+	path = contracts/dependencies/forge-std
+	url = https://github.com/foundry-rs/forge-std
+[submodule "contracts/dependencies/encrypted-types"]
+	path = contracts/dependencies/encrypted-types
+	url = https://github.com/confidential-token-association/encrypted-types
+[submodule "contracts/dependencies/fhevm-forge"]
+	path = contracts/dependencies/fhevm-forge
+	url = https://github.com/zama-ai/fhevm-forge

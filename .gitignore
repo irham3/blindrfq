@@ -1,0 +1,20 @@
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/*/31337/
+# Soldeer package (restored by `forge soldeer install`)
+contracts/dependencies/@fhevm-solidity-*/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local tooling
+graphify-out/
+.DS_Store
