@@ -1,0 +1,62 @@
+# BlindRFQ design references
+
+Principles only. No layout, asset or type is copied. All links opened on 2026-12-20.
+
+## 1. "redacted itinerary", Eric Motil (Dribbble)
+https://dribbble.com/shots/5371706-redacted-itinerary
+
+- Seen: photocopied two-column schedule, typewriter text, rough marker strikes, yellow highlight, side reference numbers.
+- Take: a bar covers a real line at that line's own length, so the sheet keeps its rhythm while sealed. A document ID in the margin.
+- Change: flat, exact bars instead of scrawl. No scan grain or handwriting. Bar length is fixed per field so it never leaks the size of the value.
+
+## 2. "Redacted", jodierizky (Dribbble)
+https://dribbble.com/shots/25032409-Redacted
+
+- Seen: near-black field, large white wordmark, one tilted red "REDACTED" tag over part of it.
+- Take: on near-black, a single red mark is enough to set the focal point.
+- Change: vermilion means state (sealed to opened, winning quote), never a sticker. No tilt, no illustration.
+
+## 3. CLR3 OTC desk page (product site)
+https://clr3.org/custom-development/otc-crypto-exchange
+
+- Seen: dark page with an "RFQ-0147" panel: request terms left, dealer quotes right, then pre-trade checks. Numbered figures.
+- Take: terms and quotes visible together; quote lifetime, "no quote" and limit status written as words.
+- Change: a paper sheet, not an app window with traffic-light dots. Quotes stay barred until opening, with no early "best" highlight.
+
+## 4. "The DJ & the War Crimes", Gladeye for Rolling Stone (Awwwards SOTD)
+https://www.awwwards.com/sites/the-dj-the-war-crimes
+
+- Seen: listing opened. The live story showed only a solid vermilion-red loading field here, so its layout and motion were not reviewed.
+- Take: one saturated red can own a whole moment in an investigative, document-led piece.
+- Change: keep a full vermilion field, if used at all, for the single opening event. No blocking loader.
+
+## 5. Deribit Block RFQ (CoinDesk product report)
+https://www.coindesk.com/markets/2025/03/06/deribit-launches-block-rfq-system-to-improve-liquidity-for-large-over-the-counter-trades
+
+- Read as a flow reference, not a visual one: several makers, partial quotes, multi-leg requests.
+- Take: the quote table needs a row per maker and room for size filled.
+- Change: show partial fills only if the contracts support them.
+
+## 6. Aztec, home page
+https://aztec.network
+
+- Seen: a soft blurred mosaic fills the first screen under one large statement about moving unseen.
+- Take: the backdrop can say "something is hidden here" by itself, with very little text over it.
+- Change: hard-edged redaction blocks in perspective, not a blur. One vermilion entry carries the meaning.
+
+## 7. Zama, home page
+https://www.zama.org
+
+- Seen: a full-bleed gradient field, short headline at left, two figures in cards.
+- Take: headline on the calm left side, the product object elsewhere, backdrop edge to edge.
+- Change: dark ledger, no gradient field and no figures, since this testnet app has none to report.
+
+## The hero backdrop
+A WebGL fragment shader draws a ledger in perspective: rows of redaction blocks, a line that compares them without opening any, and one entry per pass sliding out in vermilion, the move the logo makes. It loads separately, stops when off screen, caps pixel ratio at 1.5, shows one still frame under reduced motion and falls back to ruled lines without WebGL.
+
+## Shared rules for the build
+- Layout: one centred sheet per RFQ on near-black; terms, then quote rows, then the outcome. Reference number in the margin.
+- Type: a text face for the sheet plus tabular figures for price and size. Pick after testing three candidates on real quote rows.
+- Rhythm: fixed baseline, ruled rows, sealed and open rows the same height so nothing jumps.
+- Motion: bars retract left to right once, on opening, in row order. Reduced motion swaps to the value instantly.
+- Accessibility: a barred cell carries a text label ("sealed"), and the DOM holds no plaintext behind the bar.

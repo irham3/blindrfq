@@ -60,7 +60,8 @@ contract BlindRFQTest is TestFhevm {
         vm.warp(vm.getBlockTimestamp() + 1 hours);
         desk.settle(id);
 
-        (,,,, ebool filled) = desk.getRequestHandles(id);
+        (,, euint64 best,, ebool filled) = desk.getRequestHandles(id);
+        assertEq(decrypt(best, address(desk), "taker"), 0); // a rejected price is never shown
         assertFalse(decrypt(filled, address(desk), "taker"));
         assertEq(_balance(taker, base, "taker"), 100_000e6);
         assertEq(_balance(makerA, quote, "makerA"), 1_000_000e6);

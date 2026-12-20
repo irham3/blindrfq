@@ -2,14 +2,24 @@ import { useState, type FormEvent } from "react";
 import { useEncrypt } from "@zama-fhe/react-sdk";
 import { useAccount, useReadContracts } from "wagmi";
 import { motion } from "motion/react";
+import type { Address, Hex } from "viem";
 import { blindRFQAbi } from "../abi/BlindRFQ";
 import type { Deployment } from "../lib/deployment";
 import { shortAddress, toUnits } from "../lib/amount";
 import { useAction } from "../lib/useAction";
 import { useSend } from "../lib/useSend";
 import { useNow } from "../lib/useNow";
+import { useSealedFlag } from "../lib/useSealedFlag";
 import { Sealed } from "./Sealed";
 import { Status } from "./Status";
+
+/** A request without a sale has no winner, so the index is read only after "Sold" opens as yes. */
+function Winner({ filled, bestIndex, makers }: { filled: Hex; bestIndex: Hex; makers: readonly Address[] }) {
+  const sold = useSealedFlag(filled);
+  if (sold === false) return <span className="muted">no sale</span>;
+  if (sold !== true) return <span className="muted">open Sold first</span>;
+  return <Sealed handle={bestIndex} format={(value) => shortAddress(makers[Number(value)] ?? "")} />;
+}
 
 export function RequestCard({ deployment, id }: { deployment: Deployment; id: bigint }) {
   const { address } = useAccount();
@@ -100,13 +110,13 @@ export function RequestCard({ deployment, id }: { deployment: Deployment; id: bi
             <dd>
               <Sealed handle={filled} format={(value) => (value ? "Yes" : "No, block returned")} />
             </dd>
-            <dt>Best quote</dt>
+            <dt>Sale price</dt>
             <dd>
               <Sealed handle={best} />
             </dd>
             <dt>Winning maker</dt>
             <dd>
-              <Sealed handle={bestIndex} format={(value) => shortAddress(makers[Number(value)] ?? "")} />
+              <Winner filled={filled} bestIndex={bestIndex} makers={makers} />
             </dd>
           </>
         )}

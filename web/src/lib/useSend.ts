@@ -1,4 +1,5 @@
 import { usePublicClient, useWriteContract } from "wagmi";
+import { bscTestnet } from "viem/chains";
 
 type Write = ReturnType<typeof useWriteContract>["writeContractAsync"];
 
@@ -9,7 +10,7 @@ export function useSend() {
 
   return async (request: Parameters<Write>[0]) => {
     if (!client) throw new Error("No RPC client for this chain");
-    const hash = await writeContractAsync(request);
+    const hash = await writeContractAsync({ ...request, chainId: bscTestnet.id } as Parameters<Write>[0]);
     const receipt = await client.waitForTransactionReceipt({ hash });
     if (receipt.status !== "success") throw new Error("The transaction reverted");
     return receipt;

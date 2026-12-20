@@ -15,6 +15,19 @@ export const blindRFQAbi = [
   },
   {
     "type": "function",
+    "name": "MAX_WINDOW",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "balanceOf",
     "inputs": [
       {
@@ -633,6 +646,11 @@ export const blindRFQAbi = [
   {
     "type": "error",
     "name": "DeadlineInPast",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "DeadlineTooFar",
     "inputs": []
   },
   {

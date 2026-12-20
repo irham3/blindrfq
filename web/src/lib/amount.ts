@@ -13,7 +13,9 @@ export function toUnits(text: string): bigint {
 }
 
 export function fromUnits(units: bigint): string {
-  return Number(formatUnits(units, DECIMALS)).toLocaleString("en-US", { maximumFractionDigits: DECIMALS });
+  const [whole = "0", fraction] = formatUnits(units, DECIMALS).split(".");
+  const grouped = BigInt(whole).toLocaleString("en-US");
+  return fraction ? `${grouped}.${fraction}` : grouped;
 }
 
 export function shortAddress(address: string): string {
