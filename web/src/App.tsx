@@ -11,7 +11,7 @@ import { SmoothScroll } from "./components/SmoothScroll";
 import { Wallet } from "./components/Wallet";
 import { deployment } from "./lib/deployment";
 import { INITIAL } from "./lib/example";
-import logo from "../../docs/brand/logo-on-dark.svg";
+import logo from "./assets/logo.svg";
 
 const SealedLedger = lazy(() => import("./components/SealedLedger"));
 

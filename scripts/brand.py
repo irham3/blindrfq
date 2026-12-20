@@ -54,6 +54,8 @@ def main() -> None:
     for name, ink in (("logo.svg", BG), ("logo-on-dark.svg", INK)):
         text, end = word("BlindRFQ", 56, 84, 52, ink)
         (brand / name).write_text(svg(end, 64, mark(ink) + text))
+    # The web app is deployed on its own, so it needs its copy inside web/.
+    (ROOT / "web/src/assets/logo.svg").write_text((brand / "logo-on-dark.svg").read_text())
     (public / "favicon.svg").write_text(icon(64, 6))
     (brand / "app-icon.svg").write_text(icon(512, 96))
     title, end = word("BlindRFQ", 120, 296, 300, INK)
