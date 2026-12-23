@@ -1,16 +1,52 @@
-import { usePublicClient, useWriteContract } from "wagmi";
+import { useAccount, usePublicClient, useWriteContract } from "wagmi";
+import { BaseError, ContractFunctionRevertedError, HttpRequestError, type Abi, type Address } from "viem";
 import { bscTestnet } from "viem/chains";
+import { withMargin } from "./gas";
 
-type Write = ReturnType<typeof useWriteContract>["writeContractAsync"];
+interface Call {
+  address: Address;
+  abi: Abi;
+  functionName: string;
+  args: readonly unknown[];
+}
 
-/** Send a transaction and wait until it is mined, so the next read sees its effect. */
+const REASONS: Record<string, string> = {
+  AlreadyQuoted: "You already sent a bid for this lot",
+  AlreadySettled: "Someone closed this sale already",
+  DeadlineInPast: "The closing time has already passed",
+  DeadlineTooFar: "Bidding can stay open for one day at most",
+  DepositCapExceeded: "The desk cannot hold that much of this token",
+  DuplicateMaker: "The same buyer is invited twice",
+  NotInvited: "This wallet was not invited to bid",
+  QuotingClosed: "Bidding on this lot has closed",
+  QuotingOpen: "Bidding is still open. Pick the winner after the closing time",
+  WithdrawalDone: "This withdrawal was already paid out",
+};
+
+function explain(error: unknown): Error {
+  if (error instanceof BaseError && error.walk((cause) => cause instanceof HttpRequestError)) {
+    return new Error("Cannot reach BSC testnet. Check your connection and try again");
+  }
+  const revert = error instanceof BaseError ? error.walk((cause) => cause instanceof ContractFunctionRevertedError) : null;
+  if (!(revert instanceof ContractFunctionRevertedError)) return error instanceof Error ? error : new Error("Something went wrong");
+  const name = revert.data?.errorName ?? revert.signature ?? "no reason given";
+  return new Error(REASONS[name] ?? `The contract refused this: ${name}`);
+}
+
+/** Check a transaction, send it and wait until it is mined, so the next read sees its effect. */
 export function useSend() {
-  const client = usePublicClient();
-  const { writeContractAsync } = useWriteContract();
+  const { address: account, chainId } = useAccount();
+  const client = usePublicClient({ chainId: bscTestnet.id });
+  const { mutateAsync: writeContract } = useWriteContract();
 
-  return async (request: Parameters<Write>[0]) => {
+  return async (call: Call) => {
     if (!client) throw new Error("No RPC client for this chain");
-    const hash = await writeContractAsync({ ...request, chainId: bscTestnet.id } as Parameters<Write>[0]);
+    if (chainId !== bscTestnet.id) throw new Error("Switch your wallet to BSC testnet first");
+    // The estimate is also a dry run, so a refusal is named before the wallet asks for a signature.
+    const estimate = await client.estimateContractGas({ ...call, account }).catch((error: unknown) => {
+      throw explain(error);
+    });
+    const hash = await writeContract({ ...call, chainId: bscTestnet.id, gas: withMargin(estimate) });
     const receipt = await client.waitForTransactionReceipt({ hash });
     if (receipt.status !== "success") throw new Error("The transaction reverted");
     return receipt;

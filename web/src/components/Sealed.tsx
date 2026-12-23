@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { useDecryptValues, useGrantPermit, useHasPermit } from "@zama-fhe/react-sdk";
+import { LockKey } from "@phosphor-icons/react";
 import type { Hex } from "viem";
 import { deployment } from "../lib/deployment";
 import { fromUnits } from "../lib/amount";
@@ -17,8 +18,7 @@ interface Props {
 }
 
 /**
- * An encrypted value, shown as a redaction bar until the connected wallet opens it.
- * The bar is the product's signature: what you see is what the chain sees.
+ * An encrypted value, shown as a locked strip until the connected wallet opens it.
  */
 export function Sealed({ handle, format }: Props) {
   const [open, setOpen] = useState(false);
@@ -62,9 +62,12 @@ export function Sealed({ handle, format }: Props) {
   const pending = open && !error;
   return (
     <span className="sealed">
-      <span className="bar" aria-hidden="true" />
+      <span className="cover">
+        <LockKey weight="fill" aria-hidden="true" />
+        Locked
+      </span>
       <button type="button" className="link" onClick={unseal} disabled={pending}>
-        {pending ? "Unsealing" : error ? "Retry" : "Unseal"}
+        {pending ? "Opening" : error ? "Retry" : "Read"}
       </button>
       {error && <span className="failed">{error.message.split("\n")[0]}</span>}
     </span>

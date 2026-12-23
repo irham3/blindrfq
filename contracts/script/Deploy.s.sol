@@ -6,11 +6,10 @@ import {BlindRFQ} from "../src/BlindRFQ.sol";
 import {MockToken} from "../src/MockToken.sol";
 
 /// @notice Deploys the desk and two faucet test tokens to BNB Smart Chain testnet.
-/// Usage:
-///   forge script script/Deploy.s.sol --rpc-url bnb_smart_chain_testnet --private-key $DEPLOYER_PRIVATE_KEY --broadcast
+/// @dev Run it through `scripts/deploy-testnet.sh`, which also verifies the source and plays one full sale.
 contract Deploy is Script {
     function run() external returns (BlindRFQ desk, MockToken base, MockToken quote) {
-        vm.startBroadcast();
+        vm.startBroadcast(vm.envUint("DEPLOYER_PRIVATE_KEY"));
         desk = new BlindRFQ();
         base = new MockToken("BlindRFQ Test BNB", "tBNBx");
         quote = new MockToken("BlindRFQ Test USD", "tUSD");

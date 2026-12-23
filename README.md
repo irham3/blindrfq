@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center">BlindRFQ lets a seller collect sealed quotes for a token block on BNB Chain.</p>
+<p align="center">Sell a token block without showing the price. Sealed bids on BNB Chain, compared by a contract that never reads them.</p>
 
 <p align="center">
   <a href="https://github.com/irham3/blindrfq/actions/workflows/ci.yml"><img src="https://github.com/irham3/blindrfq/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
@@ -21,13 +21,15 @@
 
 ## The problem
 
-Asking for a price on a large block tells people you are about to sell it. On a public chain the size, every quote and the fill are visible too, so others can trade ahead of you. Here the seller invites up to four makers, and the block size, the floor, the quotes and the winner stay encrypted with Zama FHE. The contract picks the highest quote and settles on encrypted balances.
+A token block is one large sale, such as 500 BNB at once. Asking for a price on it tells people you are about to sell it. On a public chain the size, every quote and the fill are visible too, so others can trade ahead of you. Here the seller invites up to four buyers (makers, in the contract), and the block size, the floor, the quotes and the winner stay encrypted with Zama FHE. The contract picks the highest quote and settles on encrypted balances.
 
-![The BlindRFQ web app with the example request sealed](docs/screenshot-desktop.png)
+![The BlindRFQ page: four locked bid boxes, the seller's locked minimum and a balance that stands for the contract](docs/screenshot-desktop.png)
 
 ## Try it
 
-Open https://blindrfq.vercel.app. Drag the seller's floor or maker B's quote, then read the trade as "Anyone on chain", "Seller" or "Maker B". It needs no wallet, and that example runs only in your browser.
+Open https://blindrfq.vercel.app. Set a bid as buyer B, lock it in and pick the winner. Then switch between outsiders, the seller and buyer B to see what each can read. It needs no wallet, and that example runs only in your browser.
+
+Once the contracts are on testnet, one wallet is enough to try the desk: "Create test buyers" makes two throwaway buyers in your browser, and they send their own sealed bids.
 
 ## How it works
 
@@ -96,16 +98,26 @@ flowchart LR
 
 | Part | State |
 |---|---|
-| Contract logic and encrypted settlement | Real code, tested against Zama's Foundry mock |
+| Contract logic and encrypted settlement | Real code, tested against Zama's Foundry mock and on a fork of BSC testnet with Zama's own contracts |
 | Browser encryption | Real: the Zama SDK encrypts through the BSC testnet relayer |
 | Example request on the web page | Simulated in the browser with made-up figures |
 | Tokens | Mock test tokens |
 | BSC testnet deployment | Not done yet, so the desk itself cannot be used |
 | Security audit | None |
 
+## Compute cost
+
+Zama limits how much encrypted work one transaction may do. `test_fullRequestStaysInsideZamaComputeCaps` measures each step on Zama's test stack. The caps are the ones set on BSC testnet, read on 23 December 2026.
+
+| Step | Total units | Share of the 20M cap | Longest chain | Share of the 5M cap |
+|---|---|---|---|---|
+| Open a request | 366,096 | 1.8% | 366,000 | 7.3% |
+| Send a quote | 628,064 | 3.1% | 411,000 | 8.2% |
+| Settle with four quotes | 3,106,224 | 15.5% | 554,032 | 11.1% |
+
 ## Related work
 
-Zama runs a [Confidential RFQ](https://www.zama.org/post/announcing-zama-confidential-rfq-private-beta) on Ethereum in private beta, with whitelisted makers. BlindRFQ is a seller-run desk on BNB Chain: the seller picks the makers for each request and sets an encrypted floor.
+Zama runs a [Confidential RFQ](https://www.zama.org/post/announcing-zama-confidential-rfq-private-beta) on Ethereum in private beta, with whitelisted makers. BlindRFQ is a seller-run desk on BNB Chain: the seller picks the makers for each request and sets an encrypted floor. Zama's design also hides which way the trade goes. This one does not, because the token pair is public.
 
 ## Run it
 
@@ -117,11 +129,29 @@ git clone --recurse-submodules https://github.com/irham3/blindrfq.git && cd blin
 (cd web && pnpm install && cp .env.example .env && pnpm dev)
 ```
 
-To deploy, copy `.env.example` to `.env`, add a throwaway testnet key, then run this from `contracts/` and put the three printed addresses in `web/.env`:
+To run one whole sale on a local chain, from deposit to withdrawal, with each party reading only its own result:
 
 ```sh
-set -a && . ../.env && set +a && forge script script/Deploy.s.sol --rpc-url bnb_smart_chain_testnet --private-key "$DEPLOYER_PRIVATE_KEY" --broadcast
+scripts/local-flow.sh
 ```
+
+It uses Zama's cleartext test stack, so it checks the contract's logic and access rules. It does not check the encryption or Zama's compute limits.
+
+To deploy to BSC testnet, copy `.env.example` to `.env`, add a throwaway testnet key holding about 0.02 tBNB, then run:
+
+```sh
+scripts/deploy-testnet.sh
+```
+
+It deploys the contracts, verifies the source on Sourcify, writes the addresses to `web/.env.production`, plays one full sale with four makers and saves the transaction hashes to `docs/testnet-run.json`. Add `--rehearse` to run the same steps on a local fork of BSC testnet with a throwaway key. A rehearsal uses Zama's real relayer, input checks and compute limits. It cannot decrypt, because Zama's key service does not know the fork.
+
+## Path to mainnet
+
+1. An independent audit of `BlindRFQ.sol`.
+2. A pilot with real sellers and makers on testnet. Nobody outside the project has used it yet.
+3. Confidential ERC-7984 tokens in place of the desk's own balances, so deposits stop showing amounts.
+4. An event index for the withdrawal list, which now reads every withdrawal.
+5. Mainnet deployment. The Zama library already lists its BNB Smart Chain mainnet addresses and the contract picks them by chain ID, but the app and scripts are testnet only and nothing has been tried on mainnet.
 
 ## Layout
 

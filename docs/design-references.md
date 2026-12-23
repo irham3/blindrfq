@@ -60,3 +60,67 @@ A WebGL fragment shader draws a ledger in perspective: rows of redaction blocks,
 - Rhythm: fixed baseline, ruled rows, sealed and open rows the same height so nothing jumps.
 - Motion: bars retract left to right once, on opening, in row order. Reduced motion swaps to the value instantly.
 - Accessibility: a barred cell carries a text label ("sealed"), and the DOM holds no plaintext behind the bar.
+
+## Tender table round (23 December 2026)
+The site uses this design. It replaced the ledger described above.
+
+### What each object stands for
+
+| Object on the scene | The real thing | What its movement means |
+|---|---|---|
+| Four boxes, "Buyer A" to "Buyer D" | Each invited buyer's encrypted bid | A door opens only for someone the contract lets decrypt that bid |
+| Dark box, "Seller's minimum" | The encrypted reserve | Opens only for the seller |
+| Card, "Your bid" | The amount you set | Drops into box B when the bid is encrypted and sent |
+| Brass balance, "BlindRFQ contract" | The contract comparing encrypted bids | Further down the page each comparison tips it. In the first scene it only sways |
+| Blue shutter, "Comparing locked bids" | Settlement: the comparison runs on encrypted values | Comes down while nobody, the contract included, can read a bid |
+| Padlocks and keys | Zama access rights | A key means "can decrypt", a lock means "cannot" |
+| Red wall, window light, table | Nothing. Background | Stays still |
+
+### Cold read, 23 December 2026
+
+Two readers who knew nothing about the project saw the first screen on desktop and phone.
+
+| Question | Full screen | Headline and intro covered |
+|---|---|---|
+| What does it do | Sells a big batch of tokens by sealed bids, a contract picks, outsiders never learn the price | A sealed-bid auction on a blockchain, a contract picks the winner |
+| Who is it for | Holders with a large block: treasuries, funds, OTC desks, and the buyers they invite | People who trade larger blocks and don't want rivals to see their price |
+| Objects | Boxes, minimum, contract and bid card all right | All right |
+| First press | Set a bid, then "Lock in my bid" | "Lock in my bid" |
+
+Both passed on the first round. What confused them, and the change made:
+
+- "Best" bid was undefined. The page now says the highest bid wins.
+- It was unclear whether 301,200 was a total. The label now says "total bid", and the fine print says test tokens.
+- "Open the desk" meant nothing. It is now "Open the app".
+- The bid card floated by the balance. It now hangs over box B.
+- Still open: "RFQ" is trade jargon in the name, and the box labels are small on a phone.
+
+### Objects in Balance, Andy Lipe
+https://www.behance.net/gallery/135490145/
+
+- Seen: real objects stacked in daylight, with a window's shadow across a plain wall.
+- Take: daylight on a coloured wall, so a room is implied without drawing one.
+- Change: the wall is the logo's vermilion, and the objects are things a tender uses.
+
+### Balanced, Chris Ky
+https://www.behance.net/gallery/249726935/
+
+- Seen: simple solids balanced on one warm ground colour.
+- Take: one ground colour per scene, and weight shown by position.
+- Change: a working brass balance, and one paint colour per maker.
+
+### Agora auction house, Daniela Stoitseva
+https://dribbble.com/shots/26250607
+
+- Seen: an auction identity set in an engraved serif on marble.
+- Take: type that belongs to the saleroom.
+- Change: a heavy slab from auction bills, on enamel and paper instead of marble.
+
+### Portion, Griflan
+Awwwards Site of the Day, 25 July 2018. Seen as a thumbnail only.
+
+- Seen: a drawn auction-house front on navy.
+- Take: the place itself can carry the first screen.
+- Change: the visitor stands at the table and works the boxes.
+
+Pinterest showed a blank page when signed out, so nothing here comes from it.

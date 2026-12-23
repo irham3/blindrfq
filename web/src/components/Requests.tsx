@@ -20,10 +20,10 @@ export function Requests({ deployment }: { deployment: Deployment }) {
 
   return (
     <section aria-labelledby="requests-title">
-      <h2 id="requests-title">Requests</h2>
+      <h2 id="requests-title">Lots</h2>
       {count.error && <p className="failed">Could not read the desk: {count.error.message.split("\n")[0]}</p>}
       {count.isPending && <p className="muted">Reading the desk</p>}
-      {count.data === 0n && <p className="muted">No requests yet. Deposit a block, then seal your first one.</p>}
+      {count.data === 0n && <p className="muted">No lots yet. Deposit tokens, then sell your first block.</p>}
       <MotionConfig reducedMotion="user">
         <ol className="requests">
           {ids.map((id) => (
@@ -33,7 +33,7 @@ export function Requests({ deployment }: { deployment: Deployment }) {
       </MotionConfig>
       {total > shown && (
         <button type="button" className="quiet" onClick={() => setShown(shown + PAGE)}>
-          Show older requests
+          Show older lots
         </button>
       )}
     </section>

@@ -1,0 +1,99 @@
+import { useState, type FormEvent } from "react";
+import { usePublicClient, useReadContracts } from "wagmi";
+import type { Address } from "viem";
+import { blindRFQAbi } from "../abi/BlindRFQ";
+import type { Deployment } from "../lib/deployment";
+import { toUnits } from "../lib/amount";
+import { testMaker } from "../lib/testMakers";
+import { useAction } from "../lib/useAction";
+import { Status } from "./Status";
+
+interface Props {
+  deployment: Deployment;
+  id: bigint;
+  makers: Address[];
+  open: boolean;
+  settled: boolean;
+}
+
+/** Quotes and results of the test makers this browser holds, shown inside the request they were invited to. */
+export function TestMakerDesk({ deployment, id, makers, open, settled }: Props) {
+  const [totals, setTotals] = useState(() => makers.map(() => ""));
+  const [results, setResults] = useState<string[]>([]);
+  const action = useAction();
+  const client = usePublicClient();
+  const desk = { address: deployment.desk, abi: blindRFQAbi } as const;
+  const quotes = useReadContracts({
+    contracts: makers.map((maker) => ({ ...desk, functionName: "hasQuoted" as const, args: [id, maker] as const })),
+  });
+  const waiting = makers.filter((_, index) => quotes.data?.[index]?.result === false);
+
+  function quote(event: FormEvent) {
+    event.preventDefault();
+    action.run(async (step) => {
+      const amounts = waiting.map((maker) => toUnits(totals[makers.indexOf(maker)] ?? ""));
+      for (const [index, address] of waiting.entries()) {
+        const name = `Test buyer ${makers.indexOf(address) + 1}`;
+        const maker = testMaker(deployment.desk, address);
+        step(`${name} locks its bid`);
+        const sealed = await maker.encrypt([amounts[index]!]);
+        step(`${name} sends it`);
+        await maker.send(deployment.desk, blindRFQAbi, "submitQuote", [id, sealed.encryptedValues[0], sealed.inputProof]);
+      }
+    });
+  }
+
+  function openResults() {
+    action.run(async (step) => {
+      if (!client) throw new Error("No RPC client for this chain");
+      const lines: string[] = [];
+      for (const [index, address] of makers.entries()) {
+        const name = `Test buyer ${index + 1}`;
+        step(`${name} asks to read its own result`);
+        const won = await client.readContract({ ...desk, functionName: "wonBy", args: [id, address] });
+        const result = await testMaker(deployment.desk, address).read(won);
+        lines.push(`${name}: ${result === true ? "won the block" : "did not win, refunded"}`);
+      }
+      setResults(lines);
+    });
+  }
+
+  if (open && waiting.length > 0) {
+    return (
+      <form onSubmit={quote} className="inline">
+        {waiting.map((maker) => {
+          const index = makers.indexOf(maker);
+          return (
+            <label key={maker}>
+              Test buyer {index + 1}, total ({deployment.quote.symbol})
+              <input
+                required
+                inputMode="decimal"
+                value={totals[index]}
+                onChange={(event) => setTotals(totals.map((total, i) => (i === index ? event.target.value : total)))}
+              />
+            </label>
+          );
+        })}
+        <button type="submit" disabled={action.busy}>
+          Lock in their bids
+        </button>
+        <Status action={action} />
+      </form>
+    );
+  }
+  if (!settled || waiting.length === makers.length) return null;
+  return (
+    <div className="inline">
+      {results.length === 0 && (
+        <button type="button" className="quiet" onClick={openResults} disabled={action.busy}>
+          Read the test buyers' results
+        </button>
+      )}
+      {results.map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+      <Status action={action} />
+    </div>
+  );
+}

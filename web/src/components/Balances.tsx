@@ -52,7 +52,7 @@ function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symb
       args: [id, proof.abiEncodedClearValues, proof.decryptionProof],
     });
     await unfinished.refetch();
-    if (proof.clearValues[approved] !== true) throw new Error("Refused: your sealed balance is lower than the amount");
+    if (proof.clearValues[approved] !== true) throw new Error("Refused: your balance is lower than the amount");
   }
 
   function withdraw() {
@@ -129,8 +129,8 @@ function useWithdrawalReader(desk: Address) {
 export function Balances({ deployment }: { deployment: Deployment }) {
   return (
     <section aria-labelledby="balances-title">
-      <h2 id="balances-title">Your sealed balances</h2>
-      <p className="hint">Deposits are public. Everything you do with them afterwards is not.</p>
+      <h2 id="balances-title">Your balances in the desk</h2>
+      <p className="hint">Deposit and withdrawal amounts are public. Bids and sales in between are not.</p>
       {[deployment.base, deployment.quote].map((token) => (
         <TokenRow key={token.address} desk={deployment.desk} token={token.address} symbol={token.symbol} />
       ))}
