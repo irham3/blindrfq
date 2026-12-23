@@ -33,9 +33,9 @@ export function TestMakerDesk({ deployment, id, makers, open, settled }: Props) 
     action.run(async (step) => {
       const amounts = waiting.map((maker) => toUnits(totals[makers.indexOf(maker)] ?? ""));
       for (const [index, address] of waiting.entries()) {
-        const name = `Test maker ${makers.indexOf(address) + 1}`;
+        const name = `Test buyer ${makers.indexOf(address) + 1}`;
         const maker = testMaker(deployment.desk, address);
-        step(`${name} seals its quote`);
+        step(`${name} locks its bid`);
         const sealed = await maker.encrypt([amounts[index]!]);
         step(`${name} sends it`);
         await maker.send(deployment.desk, blindRFQAbi, "submitQuote", [id, sealed.encryptedValues[0], sealed.inputProof]);
@@ -48,7 +48,7 @@ export function TestMakerDesk({ deployment, id, makers, open, settled }: Props) 
       if (!client) throw new Error("No RPC client for this chain");
       const lines: string[] = [];
       for (const [index, address] of makers.entries()) {
-        const name = `Test maker ${index + 1}`;
+        const name = `Test buyer ${index + 1}`;
         step(`${name} asks to read its own result`);
         const won = await client.readContract({ ...desk, functionName: "wonBy", args: [id, address] });
         const result = await testMaker(deployment.desk, address).read(won);
@@ -65,7 +65,7 @@ export function TestMakerDesk({ deployment, id, makers, open, settled }: Props) 
           const index = makers.indexOf(maker);
           return (
             <label key={maker}>
-              Test maker {index + 1}, total ({deployment.quote.symbol})
+              Test buyer {index + 1}, total ({deployment.quote.symbol})
               <input
                 required
                 inputMode="decimal"
@@ -76,7 +76,7 @@ export function TestMakerDesk({ deployment, id, makers, open, settled }: Props) 
           );
         })}
         <button type="submit" disabled={action.busy}>
-          Send their quotes
+          Lock in their bids
         </button>
         <Status action={action} />
       </form>
@@ -87,7 +87,7 @@ export function TestMakerDesk({ deployment, id, makers, open, settled }: Props) 
     <div className="inline">
       {results.length === 0 && (
         <button type="button" className="quiet" onClick={openResults} disabled={action.busy}>
-          Read the test makers' results
+          Read the test buyers' results
         </button>
       )}
       {results.map((line) => (

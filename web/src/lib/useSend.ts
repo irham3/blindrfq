@@ -11,15 +11,15 @@ interface Call {
 }
 
 const REASONS: Record<string, string> = {
-  AlreadyQuoted: "You already sent a quote for this request",
-  AlreadySettled: "Someone settled this request already",
+  AlreadyQuoted: "You already sent a bid for this lot",
+  AlreadySettled: "Someone closed this sale already",
   DeadlineInPast: "The closing time has already passed",
   DeadlineTooFar: "Bidding can stay open for one day at most",
   DepositCapExceeded: "The desk cannot hold that much of this token",
-  DuplicateMaker: "The same maker is invited twice",
-  NotInvited: "This wallet was not invited to quote",
-  QuotingClosed: "Bidding on this request has closed",
-  QuotingOpen: "Bidding is still open. Settle after the closing time",
+  DuplicateMaker: "The same buyer is invited twice",
+  NotInvited: "This wallet was not invited to bid",
+  QuotingClosed: "Bidding on this lot has closed",
+  QuotingOpen: "Bidding is still open. Pick the winner after the closing time",
   WithdrawalDone: "This withdrawal was already paid out",
 };
 

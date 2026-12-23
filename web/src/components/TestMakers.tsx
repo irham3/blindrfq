@@ -10,7 +10,7 @@ import { Status } from "./Status";
 
 const GAS = parseEther("0.001");
 
-/** Lets one person try the whole desk: two makers whose keys live in this browser. */
+/** Lets one person try the whole desk: two buyers whose keys live in this browser. */
 export function TestMakers({ deployment, onInvite }: { deployment: Deployment; onInvite: (makers: Address[]) => void }) {
   const [makers, setMakers] = useState(() => testMakerAddresses(deployment.desk));
   const [ready, setReady] = useState(false);
@@ -24,7 +24,7 @@ export function TestMakers({ deployment, onInvite }: { deployment: Deployment; o
       const addresses = createTestMakers(deployment.desk);
       setMakers(addresses);
       for (const [index, address] of addresses.entries()) {
-        const name = `test maker ${index + 1}`;
+        const name = `test buyer ${index + 1}`;
         if ((await client.getBalance({ address })) < GAS / 2n) {
           step(`Sending 0.001 tBNB for gas to ${name}`);
           const hash = await sendTransaction({ to: address, value: GAS, chainId: bscTestnet.id });
@@ -42,13 +42,13 @@ export function TestMakers({ deployment, onInvite }: { deployment: Deployment; o
     <section aria-labelledby="test-makers-title">
       <h2 id="test-makers-title">No second wallet?</h2>
       <p className="hint">
-        Create two test makers in this browser. Your wallet sends each one 0.001 tBNB for gas, and they quote with
+        Create two test buyers in this browser. Your wallet sends each one 0.001 tBNB for gas, and they bid with
         their own throwaway keys and test {deployment.quote.symbol}. Never send them anything of value.
       </p>
-      {makers.length > 0 && <p className="hint">Test makers: {makers.map(shortAddress).join(", ")}</p>}
+      {makers.length > 0 && <p className="hint">Test buyers: {makers.map(shortAddress).join(", ")}</p>}
       <div className="inline">
         <button type="button" className="quiet" onClick={prepare} disabled={action.busy}>
-          {makers.length > 0 ? "Top up the test makers" : "Create test makers"}
+          {makers.length > 0 ? "Top up the test buyers" : "Create test buyers"}
         </button>
         {makers.length > 0 && !action.busy && (
           <button type="button" className="quiet" onClick={() => onInvite(makers)}>

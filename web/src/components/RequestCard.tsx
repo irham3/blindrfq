@@ -19,7 +19,7 @@ import { TestMakerDesk } from "./TestMakerDesk";
 function Winner({ filled, bestIndex, makers }: { filled: Hex; bestIndex: Hex; makers: readonly Address[] }) {
   const sold = useSealedFlag(filled);
   if (sold === false) return <span className="muted">no sale</span>;
-  if (sold !== true) return <span className="muted">open Sold first</span>;
+  if (sold !== true) return <span className="muted">read Sold first</span>;
   return <Sealed handle={bestIndex} format={(value) => shortAddress(makers[Number(value)] ?? "")} />;
 }
 
@@ -55,13 +55,13 @@ export function RequestCard({ deployment, id }: { deployment: Deployment; id: bi
   const testMakers = testMakerAddresses(deployment.desk).filter((maker) => makers.includes(maker));
   const quoted = reads.data?.[2].result === true;
   const open = now < Number(deadline);
-  const phase = settled ? "Settled" : open ? `Closes in ${Math.ceil((Number(deadline) - now) / 60)} min` : "Awaiting settlement";
+  const phase = settled ? "Settled" : open ? `Closes in ${Math.ceil((Number(deadline) - now) / 60)} min` : "Bidding closed";
 
   function quote(event: FormEvent) {
     event.preventDefault();
     action.run(async (step) => {
       if (!address) throw new Error("Connect a wallet first");
-      step("Sealing your quote in your browser");
+      step("Locking your bid in your browser");
       const sealed = await encrypt.mutateAsync({
         values: [{ value: toUnits(total), type: "euint64" }],
         contractAddress: deployment.desk,
@@ -76,7 +76,7 @@ export function RequestCard({ deployment, id }: { deployment: Deployment; id: bi
 
   function settle() {
     action.run(async (step) => {
-      step("Settling on sealed balances");
+      step("Comparing the locked bids");
       await send({ ...desk, functionName: "settle", args: [id] });
     });
   }
@@ -84,7 +84,7 @@ export function RequestCard({ deployment, id }: { deployment: Deployment; id: bi
   return (
     <motion.li layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="request">
       <header>
-        <h3>Request {id.toString()}</h3>
+        <h3>Lot {id.toString()}</h3>
         <span className="muted">{phase}</span>
       </header>
       <p className="hint">
@@ -101,7 +101,7 @@ export function RequestCard({ deployment, id }: { deployment: Deployment; id: bi
         )}
         {isTaker && (
           <>
-            <dt>Your floor</dt>
+            <dt>Your minimum</dt>
             <dd>
               <Sealed handle={floor} />
             </dd>
@@ -117,7 +117,7 @@ export function RequestCard({ deployment, id }: { deployment: Deployment; id: bi
             <dd>
               <Sealed handle={best} />
             </dd>
-            <dt>Winning maker</dt>
+            <dt>Winning buyer</dt>
             <dd>
               <Winner filled={filled} bestIndex={bestIndex} makers={makers} />
             </dd>
@@ -125,7 +125,7 @@ export function RequestCard({ deployment, id }: { deployment: Deployment; id: bi
         )}
         {quoted && (
           <>
-            <dt>Your quote</dt>
+            <dt>Your bid</dt>
             <dd>
               <Sealed handle={reads.data?.[3].result} />
             </dd>
@@ -143,17 +143,17 @@ export function RequestCard({ deployment, id }: { deployment: Deployment; id: bi
       {isMaker && !quoted && open && (
         <form onSubmit={quote} className="inline">
           <label>
-            Your total price ({deployment.quote.symbol}), sealed
+            Your total bid ({deployment.quote.symbol}), hidden
             <input required inputMode="decimal" value={total} onChange={(event) => setTotal(event.target.value)} />
           </label>
           <button type="submit" disabled={action.busy}>
-            Send sealed quote
+            Lock in my bid
           </button>
         </form>
       )}
       {!open && !settled && (
         <button type="button" onClick={settle} disabled={action.busy}>
-          Settle
+          Pick the winner
         </button>
       )}
       {testMakers.length > 0 && (

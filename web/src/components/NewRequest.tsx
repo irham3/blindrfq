@@ -14,8 +14,8 @@ const MAX_MAKERS = 4;
 function parseMakers(text: string): Address[] {
   const parts = text.split(/[\s,]+/).filter(Boolean);
   const makers = parts.filter((part) => isAddress(part));
-  if (makers.length !== parts.length) throw new Error("One of the maker addresses is not valid");
-  if (makers.length === 0 || makers.length > MAX_MAKERS) throw new Error("Invite one to four makers");
+  if (makers.length !== parts.length) throw new Error("One of the buyer addresses is not valid");
+  if (makers.length === 0 || makers.length > MAX_MAKERS) throw new Error("Invite one to four buyers");
   return makers;
 }
 
@@ -40,12 +40,12 @@ export function NewRequest({ deployment, makers, onMakers }: Props) {
       if (!address) throw new Error("Connect a wallet first");
       const invited = parseMakers(makers);
       const values = [toUnits(size), toUnits(floor)].map((value) => ({ value, type: "euint64" as const }));
-      step("Sealing size and floor in your browser");
+      step("Locking size and minimum in your browser");
       const sealed = await encrypt.mutateAsync({ values, contractAddress: deployment.desk, userAddress: address });
       const [sealedSize, sealedFloor] = sealed.encryptedValues;
       if (!sealedSize || !sealedFloor) throw new Error("Encryption returned no values");
       const deadline = BigInt(Math.floor(Date.now() / 1000) + Number(minutes) * 60);
-      step("Opening the request");
+      step("Opening the lot");
       await send({
         address: deployment.desk,
         abi: blindRFQAbi,
@@ -63,25 +63,26 @@ export function NewRequest({ deployment, makers, onMakers }: Props) {
   return (
     <section aria-labelledby="new-title">
       <h2 id="new-title">Sell a block</h2>
+      <p className="hint">Only you and the buyers you invite can read the size. Only you can read your minimum.</p>
       <form onSubmit={submit}>
         <label>
-          Block size ({deployment.base.symbol}), sealed
+          Block size ({deployment.base.symbol}), hidden
           <input required inputMode="decimal" value={size} onChange={(event) => setSize(event.target.value)} />
         </label>
         <label>
-          Lowest total you accept ({deployment.quote.symbol}), sealed
+          Lowest total you accept ({deployment.quote.symbol}), hidden
           <input required inputMode="decimal" value={floor} onChange={(event) => setFloor(event.target.value)} />
         </label>
         <label className="wide">
-          Invited makers, up to four addresses
+          Invited buyers, up to four addresses
           <textarea required rows={3} value={makers} onChange={(event) => onMakers(event.target.value)} />
         </label>
         <label>
-          Quoting window in minutes
+          Minutes until bidding closes
           <input required type="number" min="2" max="1440" value={minutes} onChange={(event) => setMinutes(event.target.value)} />
         </label>
         <button type="submit" disabled={action.busy}>
-          Seal and send
+          Lock and open for bids
         </button>
         <Status action={action} />
       </form>

@@ -1,5 +1,6 @@
+import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
-import { defineConfig, type Plugin } from "vite";
+import { createServer, defineConfig, type Plugin } from "vite";
 
 // Production only: the dev server needs inline scripts that this policy forbids.
 // The Zama SDK runs WebAssembly in a blob worker and talks to its relayer and RPCs over HTTPS.
@@ -23,9 +24,40 @@ const contentSecurityPolicy: Plugin = {
   ],
 };
 
+/** Puts the page text into index.html, so it reads without JavaScript. The browser then takes over. */
+const prerender: Plugin = {
+  name: "prerender",
+  apply: "build",
+  async transformIndexHtml(page, { path }) {
+    if (path !== "/index.html") return page;
+    const server = await createServer({
+      configFile: false,
+      plugins: [react()],
+      appType: "custom",
+      logLevel: "error",
+      server: { middlewareMode: true, ws: false, hmr: false },
+    });
+    try {
+      const { html } = await server.ssrLoadModule("/src/prerender.tsx");
+      return page.replace('<div id="root"></div>', () => `<div id="root">${html()}</div>`);
+    } finally {
+      await server.close();
+    }
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), contentSecurityPolicy],
+  plugins: [react(), contentSecurityPolicy, prerender],
+  resolve: {
+    alias: ["node:url", "node:worker_threads"].map((find) => ({
+      find,
+      replacement: fileURLToPath(new URL("src/lib/nodeOnly.ts", import.meta.url)),
+    })),
+  },
+  worker: { format: "es" },
   build: {
+    assetsInlineLimit: 0, // the policy above does not allow data: fonts
+    rollupOptions: { input: ["index.html", "404.html"] },
     // The Zama SDK ships its TFHE and KMS WebAssembly as single base64 modules of about 1.75 MB.
     // They load in a worker and cannot be split, so the limit sits just above them.
     chunkSizeWarningLimit: 1800,
