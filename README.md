@@ -117,7 +117,7 @@ Zama limits how much encrypted work one transaction may do. `test_fullRequestSta
 
 ## Related work
 
-Zama runs a [Confidential RFQ](https://www.zama.org/post/announcing-zama-confidential-rfq-private-beta) on Ethereum in private beta, with whitelisted makers. BlindRFQ is a seller-run desk on BNB Chain: the seller picks the makers for each request and sets an encrypted floor.
+Zama runs a [Confidential RFQ](https://www.zama.org/post/announcing-zama-confidential-rfq-private-beta) on Ethereum in private beta, with whitelisted makers. BlindRFQ is a seller-run desk on BNB Chain: the seller picks the makers for each request and sets an encrypted floor. Zama's design also hides which way the trade goes. This one does not, because the token pair is public.
 
 ## Run it
 
