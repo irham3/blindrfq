@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import {externalEuint64} from "encrypted-types/EncryptedTypes.sol";
 import {ebool, euint8, euint64} from "@fhevm/solidity/lib/FHE.sol";
+import {FhevmHCUMeter} from "@fhevm/forge/IFhevm.sol";
 import {TestFhevm} from "@fhevm/forge/TestFhevm.sol";
 import {EncryptedInput, LibEncryptedInput} from "@fhevm/forge/LibEncryptedInput.sol";
 import {BlindRFQ} from "../src/BlindRFQ.sol";
@@ -51,6 +52,27 @@ contract BlindRFQTest is TestFhevm {
         assertEq(_balance(makerA, quote, "makerA"), 1_000_000e6); // loser refunded
         assertFalse(decrypt(desk.wonBy(id, makerA), address(desk), "makerA"));
         assertTrue(decrypt(desk.wonBy(id, makerB), address(desk), "makerB"));
+    }
+
+    /// Zama caps the encrypted work of one transaction, so a full request must settle well inside the caps.
+    function test_fullRequestStaysInsideZamaComputeCaps() public {
+        address[] memory makers = new address[](4);
+        for (uint256 i; i < 4; ++i) {
+            makers[i] = makeAddr(string.concat("maker", vm.toString(i)));
+            _fund(makers[i], quote, 1_000_000e6);
+        }
+        resetHCU();
+        uint256 id = _createRequestWith(BLOCK, 30_000e6, makers);
+        _assertHalfOfCaps("createRequest");
+        for (uint256 i; i < 4; ++i) {
+            resetHCU();
+            _quote(id, makers[i], uint64(31_000e6 + i * 1e6));
+            _assertHalfOfCaps("submitQuote");
+        }
+        vm.warp(vm.getBlockTimestamp() + 1 hours);
+        resetHCU();
+        desk.settle(id);
+        _assertHalfOfCaps("settle");
     }
 
     function test_reserveNotMetRefundsEveryone() public {
@@ -120,6 +142,15 @@ contract BlindRFQTest is TestFhevm {
     }
 
     // ----------------------------------------------------------------- helpers
+
+    /// 20M a transaction and 5M in one dependent chain, as read from Zama's HCULimit on BSC testnet.
+    function _assertHalfOfCaps(string memory step) internal {
+        FhevmHCUMeter memory hcu = lastHCU();
+        emit log_named_uint(string.concat(step, " total"), hcu.transaction);
+        emit log_named_uint(string.concat(step, " chain"), hcu.maxHandle);
+        assertLt(hcu.transaction, 10_000_000);
+        assertLt(hcu.maxHandle, 2_500_000);
+    }
 
     function _fund(address account, MockToken token, uint64 amount) internal {
         vm.startPrank(account);
