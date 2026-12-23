@@ -10,6 +10,6 @@
 | X post | | Not done |
 | Use case | [README: the problem](../README.md#the-problem) | Done |
 | Confidentiality design | [README: who can read what](../README.md#who-can-read-what), [threat model](../THREAT-MODEL.md) | Done |
-| Functionality | Contract tests in `contracts/test/` against Zama's Foundry mock | Partly: never run on chain |
+| Functionality | Contract tests in `contracts/test/`, and a full sale on a local chain with `scripts/local-flow.sh` | Partly: never run on BSC testnet |
 | UX | The trading desk, scroll story and desk forms in `web/src/` | Partly: wallet flows untested on chain |
 | Mainnet readiness | [Threat model: not handled](../THREAT-MODEL.md#not-handled) | Not ready: no audit |

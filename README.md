@@ -117,6 +117,14 @@ git clone --recurse-submodules https://github.com/irham3/blindrfq.git && cd blin
 (cd web && pnpm install && cp .env.example .env && pnpm dev)
 ```
 
+To run one whole sale on a local chain, from deposit to withdrawal, with each party reading only its own result:
+
+```sh
+scripts/local-flow.sh
+```
+
+It uses Zama's cleartext test stack, so it checks the contract's logic and access rules. It does not check the encryption or Zama's compute limits.
+
 To deploy, copy `.env.example` to `.env`, add a throwaway testnet key, then run this from `contracts/` and put the three printed addresses in `web/.env`:
 
 ```sh
