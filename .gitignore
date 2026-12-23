@@ -14,6 +14,8 @@ dist/
 .env
 .env.*
 !.env.example
+# Public contract addresses only, written by scripts/deploy-testnet.sh
+!web/.env.production
 
 # Local tooling
 graphify-out/
