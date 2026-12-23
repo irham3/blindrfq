@@ -141,7 +141,7 @@ It deploys the contracts, verifies the source on Sourcify, writes the addresses 
 2. A pilot with real sellers and makers on testnet. Nobody outside the project has used it yet.
 3. Confidential ERC-7984 tokens in place of the desk's own balances, so deposits stop showing amounts.
 4. An event index for the withdrawal list, which now reads every withdrawal.
-5. Deployment once Zama supports BNB Smart Chain mainnet. The contract picks Zama's addresses by chain ID, so that step needs no contract change.
+5. Mainnet deployment. The Zama library already lists its BNB Smart Chain mainnet addresses and the contract picks them by chain ID, but the app and scripts are testnet only and nothing has been tried on mainnet.
 
 ## Layout
 
