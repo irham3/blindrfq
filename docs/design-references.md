@@ -60,3 +60,36 @@ A WebGL fragment shader draws a ledger in perspective: rows of redaction blocks,
 - Rhythm: fixed baseline, ruled rows, sealed and open rows the same height so nothing jumps.
 - Motion: bars retract left to right once, on opening, in row order. Reduced motion swaps to the value instantly.
 - Accessibility: a barred cell carries a text label ("sealed"), and the DOM holds no plaintext behind the bar.
+
+## Tender table round (23 December 2026)
+References for the redesign preview, a sealed tender with locked bid boxes. The preview waits for approval and the live site still uses the ledger design above.
+
+### Objects in Balance, Andy Lipe
+https://www.behance.net/gallery/135490145/
+
+- Seen: real objects stacked in daylight, with a window's shadow across a plain wall.
+- Take: daylight on a coloured wall, so a room is implied without drawing one.
+- Change: the wall is the logo's vermilion, and the objects are things a tender uses.
+
+### Balanced, Chris Ky
+https://www.behance.net/gallery/249726935/
+
+- Seen: simple solids balanced on one warm ground colour.
+- Take: one ground colour per scene, and weight shown by position.
+- Change: a working brass balance, and one paint colour per maker.
+
+### Agora auction house, Daniela Stoitseva
+https://dribbble.com/shots/26250607
+
+- Seen: an auction identity set in an engraved serif on marble.
+- Take: type that belongs to the saleroom.
+- Change: a heavy slab from auction bills, on enamel and paper instead of marble.
+
+### Portion, Griflan
+Awwwards Site of the Day, 25 July 2018. Seen as a thumbnail only.
+
+- Seen: a drawn auction-house front on navy.
+- Take: the place itself can carry the first screen.
+- Change: the visitor stands at the table and works the boxes.
+
+Pinterest showed a blank page when signed out, so nothing here comes from it.
