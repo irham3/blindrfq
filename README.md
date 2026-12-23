@@ -29,6 +29,8 @@ Asking for a price on a large block tells people you are about to sell it. On a 
 
 Open https://blindrfq.vercel.app. Drag the seller's floor or maker B's quote, then read the trade as "Anyone on chain", "Seller" or "Maker B". It needs no wallet, and that example runs only in your browser.
 
+Once the contracts are on testnet, one wallet is enough to try the desk: "Create test makers" makes two throwaway makers in your browser, and they send their own sealed quotes.
+
 ## How it works
 
 ```mermaid
@@ -96,7 +98,7 @@ flowchart LR
 
 | Part | State |
 |---|---|
-| Contract logic and encrypted settlement | Real code, tested against Zama's Foundry mock |
+| Contract logic and encrypted settlement | Real code, tested against Zama's Foundry mock and on a fork of BSC testnet with Zama's own contracts |
 | Browser encryption | Real: the Zama SDK encrypts through the BSC testnet relayer |
 | Example request on the web page | Simulated in the browser with made-up figures |
 | Tokens | Mock test tokens |
@@ -125,11 +127,21 @@ scripts/local-flow.sh
 
 It uses Zama's cleartext test stack, so it checks the contract's logic and access rules. It does not check the encryption or Zama's compute limits.
 
-To deploy, copy `.env.example` to `.env`, add a throwaway testnet key, then run this from `contracts/` and put the three printed addresses in `web/.env`:
+To deploy to BSC testnet, copy `.env.example` to `.env`, add a throwaway testnet key holding about 0.02 tBNB, then run:
 
 ```sh
-set -a && . ../.env && set +a && forge script script/Deploy.s.sol --rpc-url bnb_smart_chain_testnet --private-key "$DEPLOYER_PRIVATE_KEY" --broadcast
+scripts/deploy-testnet.sh
 ```
+
+It deploys the contracts, verifies the source on Sourcify, writes the addresses to `web/.env.production`, plays one full sale with four makers and saves the transaction hashes to `docs/testnet-run.json`. Add `--rehearse` to run the same steps on a local fork of BSC testnet with a throwaway key. A rehearsal uses Zama's real relayer, input checks and compute limits. It cannot decrypt, because Zama's key service does not know the fork.
+
+## Path to mainnet
+
+1. An independent audit of `BlindRFQ.sol`.
+2. A pilot with real sellers and makers on testnet. Nobody outside the project has used it yet.
+3. Confidential ERC-7984 tokens in place of the desk's own balances, so deposits stop showing amounts.
+4. An event index for the withdrawal list, which now reads every withdrawal.
+5. Deployment once Zama supports BNB Smart Chain mainnet. The contract picks Zama's addresses by chain ID, so that step needs no contract change.
 
 ## Layout
 
