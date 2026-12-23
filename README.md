@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center">BlindRFQ lets a seller collect sealed quotes for a token block on BNB Chain.</p>
+<p align="center">Sell a token block without showing the price. Sealed bids on BNB Chain, compared by a contract that never reads them.</p>
 
 <p align="center">
   <a href="https://github.com/irham3/blindrfq/actions/workflows/ci.yml"><img src="https://github.com/irham3/blindrfq/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
@@ -21,15 +21,15 @@
 
 ## The problem
 
-Asking for a price on a large block tells people you are about to sell it. On a public chain the size, every quote and the fill are visible too, so others can trade ahead of you. Here the seller invites up to four makers, and the block size, the floor, the quotes and the winner stay encrypted with Zama FHE. The contract picks the highest quote and settles on encrypted balances.
+A token block is one large sale, such as 500 BNB at once. Asking for a price on it tells people you are about to sell it. On a public chain the size, every quote and the fill are visible too, so others can trade ahead of you. Here the seller invites up to four buyers (makers, in the contract), and the block size, the floor, the quotes and the winner stay encrypted with Zama FHE. The contract picks the highest quote and settles on encrypted balances.
 
-![The BlindRFQ web app with the example request sealed](docs/screenshot-desktop.png)
+![The BlindRFQ page: four locked bid boxes, the seller's locked minimum and a balance that stands for the contract](docs/screenshot-desktop.png)
 
 ## Try it
 
-Open https://blindrfq.vercel.app. Drag the seller's floor or maker B's quote, then read the trade as "Anyone on chain", "Seller" or "Maker B". It needs no wallet, and that example runs only in your browser.
+Open https://blindrfq.vercel.app. Set a bid as buyer B, lock it in and pick the winner. Then switch between outsiders, the seller and buyer B to see what each can read. It needs no wallet, and that example runs only in your browser.
 
-Once the contracts are on testnet, one wallet is enough to try the desk: "Create test makers" makes two throwaway makers in your browser, and they send their own sealed quotes.
+Once the contracts are on testnet, one wallet is enough to try the desk: "Create test buyers" makes two throwaway buyers in your browser, and they send their own sealed bids.
 
 ## How it works
 
@@ -104,6 +104,16 @@ flowchart LR
 | Tokens | Mock test tokens |
 | BSC testnet deployment | Not done yet, so the desk itself cannot be used |
 | Security audit | None |
+
+## Compute cost
+
+Zama limits how much encrypted work one transaction may do. `test_fullRequestStaysInsideZamaComputeCaps` measures each step on Zama's test stack. The caps are the ones set on BSC testnet, read on 23 December 2026.
+
+| Step | Total units | Share of the 20M cap | Longest chain | Share of the 5M cap |
+|---|---|---|---|---|
+| Open a request | 366,096 | 1.8% | 366,000 | 7.3% |
+| Send a quote | 628,064 | 3.1% | 411,000 | 8.2% |
+| Settle with four quotes | 3,106,224 | 15.5% | 554,032 | 11.1% |
 
 ## Related work
 

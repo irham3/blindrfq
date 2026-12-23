@@ -62,7 +62,38 @@ A WebGL fragment shader draws a ledger in perspective: rows of redaction blocks,
 - Accessibility: a barred cell carries a text label ("sealed"), and the DOM holds no plaintext behind the bar.
 
 ## Tender table round (23 December 2026)
-References for the redesign preview, a sealed tender with locked bid boxes. The preview waits for approval and the live site still uses the ledger design above.
+The site uses this design. It replaced the ledger described above.
+
+### What each object stands for
+
+| Object on the scene | The real thing | What its movement means |
+|---|---|---|
+| Four boxes, "Buyer A" to "Buyer D" | Each invited buyer's encrypted bid | A door opens only for someone the contract lets decrypt that bid |
+| Dark box, "Seller's minimum" | The encrypted reserve | Opens only for the seller |
+| Card, "Your bid" | The amount you set | Drops into box B when the bid is encrypted and sent |
+| Brass balance, "BlindRFQ contract" | The contract comparing encrypted bids | Further down the page each comparison tips it. In the first scene it only sways |
+| Blue shutter, "Comparing locked bids" | Settlement: the comparison runs on encrypted values | Comes down while nobody, the contract included, can read a bid |
+| Padlocks and keys | Zama access rights | A key means "can decrypt", a lock means "cannot" |
+| Red wall, window light, table | Nothing. Background | Stays still |
+
+### Cold read, 23 December 2026
+
+Two readers who knew nothing about the project saw the first screen on desktop and phone.
+
+| Question | Full screen | Headline and intro covered |
+|---|---|---|
+| What does it do | Sells a big batch of tokens by sealed bids, a contract picks, outsiders never learn the price | A sealed-bid auction on a blockchain, a contract picks the winner |
+| Who is it for | Holders with a large block: treasuries, funds, OTC desks, and the buyers they invite | People who trade larger blocks and don't want rivals to see their price |
+| Objects | Boxes, minimum, contract and bid card all right | All right |
+| First press | Set a bid, then "Lock in my bid" | "Lock in my bid" |
+
+Both passed on the first round. What confused them, and the change made:
+
+- "Best" bid was undefined. The page now says the highest bid wins.
+- It was unclear whether 301,200 was a total. The label now says "total bid", and the fine print says test tokens.
+- "Open the desk" meant nothing. It is now "Open the app".
+- The bid card floated by the balance. It now hangs over box B.
+- Still open: "RFQ" is trade jargon in the name, and the box labels are small on a phone.
 
 ### Objects in Balance, Andy Lipe
 https://www.behance.net/gallery/135490145/

@@ -29,7 +29,7 @@ Scope: `BlindRFQ.sol` and the web app, on BSC testnet with mock tokens. Nothing 
 
 ## Not handled
 
-- The optional test makers keep their throwaway keys in the browser's local storage. They are for test tokens only.
+- The optional test buyers keep their throwaway keys in the browser's local storage. They are for test tokens only.
 - Metadata: who trades with whom, when, and every deposit and withdrawal amount are public.
 - A request cannot be cancelled before its deadline.
 - Anyone can open cheap requests. The app pages through them, but it does not filter spam.
