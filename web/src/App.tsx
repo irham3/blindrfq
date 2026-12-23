@@ -8,6 +8,7 @@ import { HowItWorks } from "./components/HowItWorks";
 import { NewRequest } from "./components/NewRequest";
 import { Requests } from "./components/Requests";
 import { SmoothScroll } from "./components/SmoothScroll";
+import { TestMakers } from "./components/TestMakers";
 import { Wallet } from "./components/Wallet";
 import { deployment } from "./lib/deployment";
 import { INITIAL } from "./lib/example";
@@ -17,6 +18,7 @@ const SealedLedger = lazy(() => import("./components/SealedLedger"));
 
 function Desk() {
   const { address } = useAccount();
+  const [makers, setMakers] = useState("");
   if (!deployment) {
     return (
       <p className="notice">
@@ -37,7 +39,8 @@ function Desk() {
   return (
     <>
       <Balances deployment={deployment} />
-      <NewRequest deployment={deployment} />
+      <TestMakers deployment={deployment} onInvite={(invited) => setMakers(invited.join("\n"))} />
+      <NewRequest deployment={deployment} makers={makers} onMakers={setMakers} />
       <Requests deployment={deployment} />
     </>
   );

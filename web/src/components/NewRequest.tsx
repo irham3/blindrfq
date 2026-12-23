@@ -19,11 +19,16 @@ function parseMakers(text: string): Address[] {
   return makers;
 }
 
-export function NewRequest({ deployment }: { deployment: Deployment }) {
+interface Props {
+  deployment: Deployment;
+  makers: string;
+  onMakers: (makers: string) => void;
+}
+
+export function NewRequest({ deployment, makers, onMakers }: Props) {
   const { address } = useAccount();
   const [size, setSize] = useState("");
   const [floor, setFloor] = useState("");
-  const [makers, setMakers] = useState("");
   const [minutes, setMinutes] = useState("10");
   const action = useAction();
   const send = useSend();
@@ -69,7 +74,7 @@ export function NewRequest({ deployment }: { deployment: Deployment }) {
         </label>
         <label className="wide">
           Invited makers, up to four addresses
-          <textarea required rows={3} value={makers} onChange={(event) => setMakers(event.target.value)} />
+          <textarea required rows={3} value={makers} onChange={(event) => onMakers(event.target.value)} />
         </label>
         <label>
           Quoting window in minutes

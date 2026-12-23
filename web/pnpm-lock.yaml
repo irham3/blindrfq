@@ -17,9 +17,6 @@ importers:
       '@gsap/react':
         specifier: ^2.1.2
         version: 2.1.2(gsap@3.15.1)(react@19.3.1)
-      '@nymproject/mix-fetch':
-        specifier: ^3.1.2
-        version: 3.1.2
       '@tanstack/react-query':
         specifier: ^5.108.9
         version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
@@ -127,13 +124,6 @@ packages:
 
   '@noble/post-quantum@0.4.1':
     resolution: {integrity: sha512-TRXjvnY9jAFNWbxOx+pKt21BNsCEWKFjMbIKwdx9CQXBudDanpY20EfOcooV7DIsRS/+Mf8D8utpUPjfGrQ8fA==}
-
-  '@nymproject/mix-fetch@3.1.2':
-    resolution: {integrity: sha512-BRAU5woM/G4YcJ3jF252LPaYLpdxxZCb5B3909Lt4LwxmJp8b0rx6e1q6aljm9s+iNdlaLpZn+TKPGm0lOlmPA==}
-
-  '@nymproject/mix-tunnel@0.3.7':
-    resolution: {integrity: sha512-bbB7A5h8Ckl8QLDXBmIiTRvBCw+LjZiOUMd28ZIrk/iaSyzBvC0/6rHa8XGaP12IAfByn3rq+m4KmcoMbeQ7tw==}
-    engines: {node: '>=22'}
 
   '@oxc-project/types@0.163.0':
     resolution: {integrity: sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==}
@@ -627,10 +617,6 @@ packages:
   eventemitter3@5.0.1:
     resolution: {integrity: sha512-GWkBvjiSZK87ELrYOSESUYeVIc9mvLLf/nXalMOS5dYrgZq9o5OVkbZAVM06CVxYsCwH9BDZFPlQTlPA1j4ahA==}
 
-  fake-indexeddb@6.2.9:
-    resolution: {integrity: sha512-riYRHgdGy2MzV5yqahreP5RmPUFNSQqQvJo1NfJri+p3OjBE9x1wF4xx1Ibvr47AZEjHOsBUVSLl5ihaGkmEWg==}
-    engines: {node: '>=18'}
-
   fdir@6.5.0:
     resolution: {integrity: sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==}
     engines: {node: '>=12.0.0'}
@@ -1008,14 +994,6 @@ snapshots:
     dependencies:
       '@noble/hashes': 1.8.0
 
-  '@nymproject/mix-fetch@3.1.2':
-    dependencies:
-      '@nymproject/mix-tunnel': 0.3.7
-
-  '@nymproject/mix-tunnel@0.3.7':
-    dependencies:
-      fake-indexeddb: 6.2.9
-
   '@oxc-project/types@0.163.0': {}
 
   '@oxlint/binding-android-arm-eabi@1.98.0':
@@ -1277,8 +1255,6 @@ snapshots:
   detect-libc@2.1.2: {}
 
   eventemitter3@5.0.1: {}
-
-  fake-indexeddb@6.2.9: {}
 
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:

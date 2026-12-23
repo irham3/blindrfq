@@ -9,9 +9,11 @@ import { shortAddress, toUnits } from "../lib/amount";
 import { useAction } from "../lib/useAction";
 import { useSend } from "../lib/useSend";
 import { useNow } from "../lib/useNow";
+import { testMakerAddresses } from "../lib/testMakers";
 import { useSealedFlag } from "../lib/useSealedFlag";
 import { Sealed } from "./Sealed";
 import { Status } from "./Status";
+import { TestMakerDesk } from "./TestMakerDesk";
 
 /** A request without a sale has no winner, so the index is read only after "Sold" opens as yes. */
 function Winner({ filled, bestIndex, makers }: { filled: Hex; bestIndex: Hex; makers: readonly Address[] }) {
@@ -50,6 +52,7 @@ export function RequestCard({ deployment, id }: { deployment: Deployment; id: bi
   const [size, floor, best, bestIndex, filled] = handles;
   const isTaker = taker === address;
   const isMaker = address !== undefined && makers.includes(address);
+  const testMakers = testMakerAddresses(deployment.desk).filter((maker) => makers.includes(maker));
   const quoted = reads.data?.[2].result === true;
   const open = now < Number(deadline);
   const phase = settled ? "Settled" : open ? `Closes in ${Math.ceil((Number(deadline) - now) / 60)} min` : "Awaiting settlement";
@@ -152,6 +155,9 @@ export function RequestCard({ deployment, id }: { deployment: Deployment; id: bi
         <button type="button" onClick={settle} disabled={action.busy}>
           Settle
         </button>
+      )}
+      {testMakers.length > 0 && (
+        <TestMakerDesk deployment={deployment} id={id} makers={testMakers} open={open} settled={settled} />
       )}
       <Status action={action} />
     </motion.li>

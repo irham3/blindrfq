@@ -1,0 +1,40 @@
+import { web } from "@zama-fhe/sdk/web";
+import { isHex, parseUnits, type Address, type Hex } from "viem";
+import { generatePrivateKey, privateKeyToAddress } from "viem/accounts";
+import { rpcUrl } from "../config";
+import { DECIMALS } from "./amount";
+import { createParty, type Party } from "./party";
+
+export const TEST_MAKER_COUNT = 2;
+export const TEST_MAKER_FUNDS = parseUnits("1000000", DECIMALS);
+
+/** Throwaway keys, kept per desk so an open quote can still be finished after a reload. Test tokens only. */
+const storageKey = (desk: Address) => `blindrfq-test-makers-${desk}`;
+
+function readKeys(desk: Address): Hex[] {
+  const keys = (localStorage.getItem(storageKey(desk)) ?? "").split(",").filter((key) => isHex(key));
+  return keys.length === TEST_MAKER_COUNT ? keys : [];
+}
+
+export function testMakerAddresses(desk: Address): Address[] {
+  return readKeys(desk).map((key) => privateKeyToAddress(key));
+}
+
+export function createTestMakers(desk: Address): Address[] {
+  if (readKeys(desk).length === 0) {
+    localStorage.setItem(storageKey(desk), Array.from({ length: TEST_MAKER_COUNT }, generatePrivateKey).join(","));
+  }
+  return testMakerAddresses(desk);
+}
+
+const parties = new Map<Address, Party>();
+
+export function testMaker(desk: Address, address: Address): Party {
+  const known = parties.get(address);
+  if (known) return known;
+  const privateKey = readKeys(desk).find((key) => privateKeyToAddress(key) === address);
+  if (!privateKey) throw new Error("This browser does not hold that test maker");
+  const party = createParty({ privateKey, desk, rpcUrl, relayer: web() });
+  parties.set(address, party);
+  return party;
+}
