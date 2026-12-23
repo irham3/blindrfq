@@ -1,4 +1,4 @@
-import { useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
+import { ProviderNotFoundError, useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
 import { bscTestnet } from "viem/chains";
 import { shortAddress } from "../lib/amount";
 
@@ -15,7 +15,7 @@ export function Wallet() {
         <button type="button" disabled={!connector} onClick={() => connector && connect({ connector })}>
           Connect wallet
         </button>
-        {error && <p className="failed">{error.message.split("\n")[0]}</p>}
+        {error && <p className="failed">{error instanceof ProviderNotFoundError ? "No wallet found in this browser" : error.message.split("\n")[0]}</p>}
       </div>
     );
   }

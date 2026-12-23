@@ -1,5 +1,5 @@
 import { useAccount, usePublicClient, useWriteContract } from "wagmi";
-import { BaseError, ContractFunctionRevertedError, type Abi, type Address } from "viem";
+import { BaseError, ContractFunctionRevertedError, HttpRequestError, type Abi, type Address } from "viem";
 import { bscTestnet } from "viem/chains";
 import { withMargin } from "./gas";
 
@@ -24,6 +24,9 @@ const REASONS: Record<string, string> = {
 };
 
 function explain(error: unknown): Error {
+  if (error instanceof BaseError && error.walk((cause) => cause instanceof HttpRequestError)) {
+    return new Error("Cannot reach BSC testnet. Check your connection and try again");
+  }
   const revert = error instanceof BaseError ? error.walk((cause) => cause instanceof ContractFunctionRevertedError) : null;
   if (!(revert instanceof ContractFunctionRevertedError)) return error instanceof Error ? error : new Error("Something went wrong");
   const name = revert.data?.errorName ?? revert.signature ?? "no reason given";
