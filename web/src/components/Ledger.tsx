@@ -2,6 +2,7 @@ import { Fragment, useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { LockKey } from "@phosphor-icons/react";
+import { BnbChainLogo } from "./Logos";
 
 /** Logs of one full sale, recorded on a local chain by scripts/local-flow.sh. Handles are the ones in the calldata. */
 const ROWS: { event: string; who: string; open: string; sealed?: string }[] = [
@@ -45,6 +46,10 @@ export function Ledger() {
       <h2 id="ledger-title">The same sale on a public explorer</h2>
       <p className="lede">Anyone can read every line below. On an ordinary contract that gives the trade away. On BlindRFQ the amounts stay locked</p>
       <div className="book">
+        <p className="book-chain">
+          <BnbChainLogo />
+          Public record
+        </p>
         <table>
           <thead>
             <tr>

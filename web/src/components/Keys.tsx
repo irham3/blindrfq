@@ -2,8 +2,10 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Key, LockKey } from "@phosphor-icons/react";
+import { ZamaLogo } from "./Logos";
 
-const PARTIES = ["Outsiders", "Seller", "Each buyer", "Zama's key service"];
+const KEY_SERVICE = "Zama's key service";
+const PARTIES = ["Outsiders", "Seller", "Each buyer", KEY_SERVICE];
 const ROWS: [string, boolean[]][] = [
   ["Block size", [false, true, true, true]],
   ["Seller's minimum", [false, true, false, true]],
@@ -44,7 +46,7 @@ export function Keys() {
               <td />
               {PARTIES.map((party) => (
                 <th key={party} scope="col">
-                  {party}
+                  {party === KEY_SERVICE ? <><ZamaLogo />key service</> : party}
                 </th>
               ))}
             </tr>

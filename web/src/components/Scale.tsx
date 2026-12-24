@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { AnimatePresence, motion } from "motion/react";
+import { ZamaLogo } from "./Logos";
 import { BUYERS, PAINT, bidsWith, weigh } from "../lib/tender";
 
 interface Step {
@@ -94,6 +95,10 @@ export function Scale({ bid }: { bid: number }) {
               <code>{step.code}</code>
             </motion.div>
           </AnimatePresence>
+          <p className="runs-on">
+            The comparison uses
+            <ZamaLogo ink="black" />
+          </p>
           <p className="fine">
             The weights use the bid you set above. The tilt is drawn for you only: on the chain it is encrypted too
           </p>
