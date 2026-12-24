@@ -28,6 +28,23 @@ function drawn(width: number, height: number) {
   return { texture, pen: canvas.getContext("2d")! };
 }
 
+/** A flat plate with a real logo on it. It takes no light, so the brand's own colours stay as they are. */
+function logoPlate(file: string, ground: string, width: number, height: number, logoWidth: number) {
+  const { texture, pen } = drawn(1024, Math.round((1024 * height) / width));
+  const { width: w, height: h } = pen.canvas;
+  pen.fillStyle = ground;
+  pen.fillRect(0, 0, w, h);
+  const logo = new Image();
+  logo.onload = () => {
+    const across = (w * logoWidth) / width;
+    const down = (across * logo.naturalHeight) / logo.naturalWidth;
+    pen.drawImage(logo, (w - across) / 2, (h - down) / 2, across, down);
+    texture.needsUpdate = true;
+  };
+  logo.src = `/brand/partners/${file}`;
+  return new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }));
+}
+
 function slipTexture() {
   const { texture, pen } = drawn(512, 330);
   const write = (lines: string[]) => {
@@ -398,7 +415,14 @@ export class TenderScene {
     pen.font = `800 78px ${DISPLAY}`;
     pen.fillText("BlindRFQ contract", 384, 94, 700);
     const sign = this.mesh(new THREE.BoxGeometry(2.3, 0.53, 0.06), new THREE.MeshStandardMaterial({ map: texture, roughness: 0.6 }), stand);
-    sign.position.set(0, 3.62, 0.05);
+    sign.position.set(0, 4.06, 0.05);
+    // BNB Chain sets a minimum of 97 px for its horizontal logo and 15 px for the symbol, so small stages get a bigger symbol.
+    const narrow = Math.min(this.host.clientWidth, this.host.clientHeight * 1.6) < 700;
+    const chain = narrow
+      ? logoPlate("bnb-chain-symbol.svg", INK, 2.3, 0.6, 0.46)
+      : logoPlate("bnb-chain-logo.svg", INK, 2.3, 0.44, 1.66);
+    chain.position.set(0, narrow ? 3.495 : 3.575, 0.081);
+    stand.add(chain);
 
     for (const side of [-1, 1]) {
       const pan = new THREE.Group();
@@ -441,14 +465,17 @@ export class TenderScene {
     pen.fillStyle = PAPER;
     pen.textAlign = "center";
     pen.font = `800 122px ${DISPLAY}`;
-    pen.fillText("Comparing locked bids", 860, 400, 1240);
+    pen.fillText("Comparing locked bids", 860, 330, 1240);
     pen.font = `500 56px ${DISPLAY}`;
-    pen.fillText("The contract never reads a number", 860, 510, 1100);
+    pen.fillText("The contract never reads a number", 860, 440, 1100);
     const front = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.55 });
     const side = new THREE.MeshStandardMaterial({ color: "#1b387d", roughness: 0.55 });
     const panel = this.mesh(new THREE.BoxGeometry(6.4, 3.9, 0.12), side, this.shutter);
     (panel as THREE.Mesh<THREE.BoxGeometry, THREE.Material | THREE.Material[]>).material = [side, side, side, side, front, side];
     panel.position.y = 1.95;
+    const zama = logoPlate("zama-logo-black.svg", PAPER, 1.7, 0.5, 1.2);
+    zama.position.set(0.24, 1.42, 0.062);
+    this.shutter.add(zama);
     for (let i = 0; i < 4; i++) {
       const glass = new THREE.MeshStandardMaterial({ color: "#7a5a1c", emissive: "#ffb92e", emissiveIntensity: 0, roughness: 0.3 });
       const lamp = this.mesh(new THREE.SphereGeometry(0.13, 20, 14), glass, this.shutter);

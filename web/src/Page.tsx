@@ -6,6 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { Hero } from "./components/Hero";
 import { Keys } from "./components/Keys";
 import { Ledger } from "./components/Ledger";
+import { BnbChainLogo, ZamaLogo } from "./components/Logos";
 import { Mark } from "./components/Mark";
 import { Scale } from "./components/Scale";
 import { SmoothScroll } from "./components/SmoothScroll";
@@ -77,10 +78,24 @@ export function Page() {
           <Mark />
           BlindRFQ
         </a>
-        <p>Sealed bids for token blocks, built with Zama FHE for BNB Chain</p>
+        <p className="built-on">
+          <span>
+            Built on
+            <a href="https://www.bnbchain.org">
+              <BnbChainLogo />
+            </a>
+          </span>
+          <span>
+            Uses
+            <a href="https://www.zama.org">
+              <ZamaLogo />
+            </a>
+          </span>
+        </p>
         <a className="plain" href="https://github.com/irham3/blindrfq">
           Read the code on GitHub
         </a>
+        <p className="marks">The BNB Chain and Zama logos belong to their owners, who do not endorse this project.</p>
       </footer>
     </MotionConfig>
   );
