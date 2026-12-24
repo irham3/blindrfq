@@ -15,9 +15,18 @@
 | | |
 |---|---|
 | Live page | https://blindrfq.vercel.app |
-| Demo video | Not recorded yet |
+| Demo video | Made, not uploaded yet |
 | BSC testnet contracts | Not deployed yet |
 | For judges | [Requirements and where each is met](docs/submission.md), [threat model](THREAT-MODEL.md) |
+
+<table align="center">
+  <tr>
+    <td align="center">Built on<br><br>
+      <a href="https://www.bnbchain.org"><picture><source media="(prefers-color-scheme: dark)" srcset="web/public/brand/partners/bnb-chain-logo.svg"><img src="web/public/brand/partners/bnb-chain-logo-black.svg" alt="BNB Chain" height="28"></picture></a></td>
+    <td align="center">Uses<br><br>
+      <a href="https://www.zama.org"><picture><source media="(prefers-color-scheme: dark)" srcset="web/public/brand/partners/zama-logo-white.svg"><img src="web/public/brand/partners/zama-logo-black.svg" alt="Zama" height="24"></picture></a> (FHE)</td>
+  </tr>
+</table>
 
 ## The problem
 
@@ -170,4 +179,4 @@ See [SECURITY.md](SECURITY.md) and [THREAT-MODEL.md](THREAT-MODEL.md). Nothing h
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The BNB Chain and Zama logos belong to their owners, who do not endorse this project. [Logo sources](web/public/brand/partners/SOURCES.md)

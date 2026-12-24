@@ -1,13 +1,15 @@
 # Submission: Zama track, BNB Chain Privacy Hackathon
 
+Built on <picture><source media="(prefers-color-scheme: dark)" srcset="../web/public/brand/partners/bnb-chain-logo.svg"><img src="../web/public/brand/partners/bnb-chain-logo-black.svg" alt="BNB Chain" height="20"></picture> and uses <picture><source media="(prefers-color-scheme: dark)" srcset="../web/public/brand/partners/zama-logo-white.svg"><img src="../web/public/brand/partners/zama-logo-black.svg" alt="Zama" height="16"></picture>. The logos belong to their owners, who do not endorse this project.
+
 | Requirement or judging line | Where it is met | State |
 |---|---|---|
 | Codebase | This repository | Done |
 | App website | https://blindrfq.vercel.app | Done |
 | Live web demo | The example on the page works without a wallet | Partly: the example works, trading needs the deployment |
 | BSC testnet deployment | One command, `scripts/deploy-testnet.sh`, rehearsed on a fork of BSC testnet | Not done: the deployer wallet has no tBNB |
-| 3-minute video | | Not done |
-| X thread or article | | Not done |
+| 3-minute video | | Made, not uploaded yet |
+| X thread or article | | Drafted, not posted yet |
 | Partner technology | Zama FHE compares the bids and settles in [`BlindRFQ.sol`](../contracts/src/BlindRFQ.sol). Compute cost in the [README](../README.md#compute-cost) | Done |
 | Use case | [README: the problem](../README.md#the-problem) | Done |
 | Confidentiality design | [README: who can read what](../README.md#who-can-read-what), [threat model](../THREAT-MODEL.md) | Done |
