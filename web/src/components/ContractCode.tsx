@@ -1,10 +1,6 @@
-import { useId, useRef, useState } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import { useId, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { FUNCTIONS, type FunctionId } from "../lib/contractCode";
-import { MOTION_OK } from "../lib/motion";
-import { ZamaLogo } from "./Logos";
 
 const TOKENS = /(\/\/.*|\b(?:FHE\.\w+|euint64|ebool|externalEuint64)\b|\b(?:function|external|returns|emit|calldata|storage|uint256)\b)/g;
 
@@ -24,14 +20,7 @@ function Source({ text }: { text: string }) {
 export function ContractCode() {
   const [picked, setPicked] = useState<FunctionId>("submitQuote");
   const name = useId();
-  const editor = useRef<HTMLDivElement>(null);
   const shown = FUNCTIONS.find(({ id }) => id === picked) ?? FUNCTIONS[0];
-
-  useGSAP(() => {
-    gsap.matchMedia().add(MOTION_OK, () => {
-      gsap.from(editor.current, { y: 90, ease: "none", scrollTrigger: { trigger: editor.current, start: "top bottom", end: "top 40%", scrub: true } });
-    });
-  });
 
   return (
     <section className="code" id="contract" aria-labelledby="contract-title">
@@ -39,8 +28,7 @@ export function ContractCode() {
         <div>
           <h2 id="contract-title">The contract works on values it can't read</h2>
           <p className="sub">
-            These lines come from BlindRFQ.sol. Zama limits how much encrypted work fits in one transaction, so each step
-            was measured against that limit
+            Zama limits how much encrypted work fits in one transaction, so each step was measured against that limit.
           </p>
           <div className="functions" role="radiogroup" aria-label="Contract function">
             {FUNCTIONS.map((entry) => (
@@ -55,17 +43,10 @@ export function ContractCode() {
             <span style={{ "--share": shown.share / 100 }} />
           </div>
           <p className="measured" role="status">
-            <strong>{shown.share}%</strong> of the encrypted work Zama allows in one transaction, {shown.units} of 20,000,000
-            units
-          </p>
-          <p className="uses">
-            Uses
-            <a href="https://www.zama.org">
-              <ZamaLogo />
-            </a>
+            <strong>{shown.share}%</strong> of the limit, {shown.units} of 20,000,000 units.
           </p>
         </div>
-        <div className="editor" ref={editor}>
+        <div className="editor">
           <div className="editor-head">
             <span>contracts/src/BlindRFQ.sol</span>
             <a href="https://github.com/irham3/blindrfq/blob/main/contracts/src/BlindRFQ.sol">Open on GitHub</a>

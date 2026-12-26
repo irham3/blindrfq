@@ -3,9 +3,9 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { CaretDown } from "@phosphor-icons/react";
 import { MOTION_OK, prefersStill } from "../lib/motion";
-import { BLOCK, BUYERS, CODES, FLOOR, PRICE, YOURS, decide, money, opens, type Outcome, type Terms } from "../lib/sale";
+import { BLOCK, BUYERS, CODES, FLOOR, PRICE, YOURS, decide, inRows, money, opens, type Outcome, type Terms } from "../lib/sale";
 import { AmountSlider } from "./AmountSlider";
-import { BoxView, type Card } from "./BoxView";
+import { BoxView, PAPER_DROP, type Card } from "./BoxView";
 import { Choice } from "./Choice";
 import { BnbSymbol, ZamaLogo } from "./Logos";
 import { Say } from "./Say";
@@ -20,8 +20,6 @@ const SIDES = [
 ] as const;
 /** Slider limits for the 500 block. Other sizes scale with them. */
 const RANGE = { min: 290_000, max: 310_000, step: 200 };
-/** Characters of a code that fit on one line of a name plate. */
-const LINE = 8;
 
 type Phase = "result" | "open" | "sealing" | "failed" | "collecting" | "comparing";
 
@@ -32,7 +30,7 @@ interface Telling {
 
 const STEPS: Record<Exclude<Phase, "result">, Telling> = {
   open: { title: "Your bid is not sealed yet", why: "Three other buyers have sent theirs. Set your total, then seal it." },
-  sealing: { title: "Encrypting your bid", why: "Your browser fetches Zama's public key first, so this can take 20 seconds." },
+  sealing: { title: "Encrypting your bid", why: "Your browser fetches Zama's public key first, so this can take 30 seconds." },
   failed: { title: "Zama did not answer", why: "Your bid has not left this page. Try again in a moment." },
   collecting: { title: "Collecting four bids", why: "Each buyer sends an encrypted amount." },
   comparing: { title: "Comparing locked bids", why: "The contract keeps the higher one each time and never sees a number." },
@@ -64,8 +62,6 @@ function cardFor({ role }: Terms, outcome: Outcome): Card | undefined {
   const wins = outcome.sold && outcome.winner === YOURS;
   return { tone: wins ? "red" : "white", title: role === "buyer" ? "Your bid" : "Best bid", amount: money(outcome.bids[YOURS] ?? 0) };
 }
-
-const inRows = (code: string) => [code.slice(0, LINE), code.slice(LINE, LINE * 2)];
 
 export function Hero() {
   const [terms, setTerms] = useState<Terms>({ role: "seller", size: BLOCK, floor: FLOOR, mine: PRICE });
@@ -128,7 +124,7 @@ export function Hero() {
       const timeline = gsap.timeline({ onComplete: () => setPhase("result") });
       for (const buyer of BUYERS.keys()) {
         const at = 0.6 + buyer * 0.26;
-        timeline.set(`.bid-${buyer}`, { opacity: 1 }, at).fromTo(`.bid-${buyer}`, { attr: { y: -46 } }, { attr: { y: 8 }, duration: 0.62, ease: "power2.in" }, at);
+        timeline.set(`.bid-${buyer}`, { opacity: 1 }, at).fromTo(`.bid-${buyer}`, { y: 0 }, { y: PAPER_DROP, duration: 0.62, ease: "power2.in" }, at);
       }
       timeline.call(setPhase, ["comparing"], 2.1);
       let best = 0;

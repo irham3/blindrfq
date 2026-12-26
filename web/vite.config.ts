@@ -66,7 +66,7 @@ export default defineConfig({
   worker: { format: "es" },
   build: {
     assetsInlineLimit: 0, // the policy above does not allow data: fonts
-    rollupOptions: { input: ["index.html", "404.html"] },
+    rollupOptions: { input: ["index.html", "docs.html", "404.html"] },
     // The Zama SDK ships its TFHE and KMS WebAssembly as single base64 modules of about 1.75 MB.
     // They load in a worker and cannot be split, so the limit sits just above them.
     chunkSizeWarningLimit: 1800,

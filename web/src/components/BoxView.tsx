@@ -1,10 +1,13 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { DOOR, PHOTOS, SPLIT, type Side } from "../lib/photo";
-import { DOOR_FRAMES, PICTURES, type Tone } from "../lib/pictures";
+import { DOOR_FRAMES, LARGE, PICTURES, type Tone } from "../lib/pictures";
 import { prefersStill } from "../lib/motion";
 import { BUYERS, YOURS } from "../lib/sale";
+
+/** How far a bid paper moves, in slot units, to vanish through its slot. */
+export const PAPER_DROP = 54;
 
 /** The paper that stands in box B when its door is open. */
 export interface Card {
@@ -19,8 +22,12 @@ interface Props {
   /** What each name plate says after its letter: one line in words, or rows of a code. */
   plates: readonly (readonly string[])[];
   card?: Card | undefined;
+  /** What is written on each paper before and after it is encrypted. */
+  papers?: readonly { amount: string; code: string }[];
+  /** Shown large and on its own. */
+  large?: boolean;
   /** Text laid over the photo, above and below the cabinet. */
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 /** Plays the rendered door frames whenever the door has to open or close. */
@@ -31,6 +38,8 @@ function useDoor(tone: Tone | undefined) {
   const door = useRef({ at: tone ? 1 : 0 });
   const shown = useRef<Tone>(tone ?? "red");
   const frames = useRef<Record<Tone, HTMLImageElement[]>>({ red: [], white: [] });
+  /** The still under the frames. It stays closed until the door has swung all the way. */
+  const [rest, setRest] = useState(tone);
 
   useEffect(() => {
     if (prefersStill()) return;
@@ -55,6 +64,7 @@ function useDoor(tone: Tone | undefined) {
       const ready = set.length > 0 && set.every((frame) => frame.complete && frame.naturalWidth > 0);
       const settle = () => {
         door.current.at = goal;
+        setRest(tone);
         gsap.set(words.current, { opacity: goal });
         gsap.set(plate.current, { opacity: 1 - goal });
         gsap.set(canvas.current, { autoAlpha: 0 });
@@ -66,30 +76,40 @@ function useDoor(tone: Tone | undefined) {
       const draw = () => {
         const { at } = door.current;
         const frame = set[Math.min(set.length - 1, Math.round(at * (set.length - 1)))];
+        pen.clearRect(0, 0, pen.canvas.width, pen.canvas.height);
         if (frame) pen.drawImage(frame, 0, 0, pen.canvas.width, pen.canvas.height);
         gsap.set(words.current, { opacity: gsap.utils.clamp(0, 1, (at - 0.8) * 5) });
       };
       draw();
+      setRest(undefined);
       gsap.set(plate.current, { opacity: 0 });
       gsap.set(canvas.current, { autoAlpha: 1 });
       gsap.to(door.current, { at: goal, duration: tone ? 1 : 0.6, ease: tone ? "power2.inOut" : "power2.in", onUpdate: draw, onComplete: settle, overwrite: true });
     },
     { dependencies: [tone] },
   );
-  return { canvas, words, plate };
+  return { canvas, words, plate, rest };
+}
+
+function stills(side: Side, large: boolean, tone: Tone) {
+  if (side === "chain") return { closed: PICTURES.chain, open: undefined };
+  if (large) return { closed: LARGE.closed, open: LARGE.red };
+  return { closed: PICTURES.closed, open: PICTURES[tone] };
 }
 
 /** One of the two steel cabinets, with everything that changes drawn onto its photo. */
-export function BoxView({ side, alt, plates, card, children }: Props) {
-  const { canvas, words, plate } = useDoor(card?.tone);
+export function BoxView({ side, alt, plates, card, papers, large = false, children }: Props) {
+  const { canvas, words, plate, rest } = useDoor(card?.tone);
   const photo = PHOTOS[side];
   const open = card !== undefined;
-  const picture = side === "chain" ? PICTURES.chain : card ? PICTURES[card.tone] : PICTURES.closed;
+  const { closed, open: opened } = stills(side, large, card?.tone ?? rest ?? "red");
+  const size = { width: photo.width, height: photo.height, alt: "", loading: large ? "lazy" : "eager" } as const;
 
   return (
     <div className={`view ${side}`}>
       <div className="picture" role="img" aria-label={alt} style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
-        <img src={picture} alt="" width={photo.width} height={photo.height} fetchPriority="high" />
+        <img src={closed} {...size} className={rest ? "off" : undefined} />
+        {opened && <img src={opened} {...size} className={rest ? undefined : "off"} />}
         {side === "you" && (
           <canvas
             ref={canvas}
@@ -122,7 +142,19 @@ export function BoxView({ side, alt, plates, card, children }: Props) {
           {BUYERS.map((buyer, index) => (
             <g key={buyer}>
               <g transform={photo.slots[index]} clipPath="url(#above-slot)">
-                <rect className={`bid-paper bid-${index}`} x="12" y="-46" width="80" height="38" fill="url(#paper)" />
+                <g className={`bid-paper bid-${index}`}>
+                  <rect x="12" y="-46" width="80" height="38" fill="url(#paper)" />
+                  {papers?.[index] && (
+                    <>
+                      <text x="52" y="-22" className="paper-amount">
+                        {papers[index].amount}
+                      </text>
+                      <text x="52" y="-22" className="paper-code">
+                        {papers[index].code}
+                      </text>
+                    </>
+                  )}
+                </g>
               </g>
               <circle className={`lamp lamp-${index}`} {...photo.lamps[index]} r="34" fill="url(#lamp)" />
             </g>

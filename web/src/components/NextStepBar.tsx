@@ -15,7 +15,15 @@ export function NextStepBar({ step }: { step: NextStep }) {
         </button>
       )}
       {step.copy && <CopyButton text={step.copy} label="Copy the request" />}
-      <p role="status">{step.missing}</p>
+      <p role="status">
+        {step.missing}
+        {step.more && (
+          <>
+            {" "}
+            <a href={step.more.href}>{step.more.label}</a>
+          </>
+        )}
+      </p>
     </div>
   );
 }

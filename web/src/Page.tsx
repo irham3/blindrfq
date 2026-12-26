@@ -16,9 +16,9 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const LINKS = [
   { href: "#record", label: "Lot 1" },
-  { href: "#run", label: "Sealing" },
   { href: "#keys", label: "Who can read" },
   { href: "#limits", label: "Limits" },
+  { href: "/docs", label: "Docs" },
 ];
 
 export function Page() {
@@ -61,6 +61,10 @@ export function Page() {
             <Mark />
             BlindRFQ
           </a>
+          <nav aria-label="Project">
+            <a href="/docs">Docs</a>
+            <a href="https://github.com/irham3/blindrfq">Source on GitHub</a>
+          </nav>
           <p className="owners">The BNB Chain and Zama logos belong to their owners, who do not endorse this project.</p>
         </div>
       </footer>

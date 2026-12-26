@@ -1,0 +1,129 @@
+/* The docs page: a list of its parts beside one column of text. */
+.nav nav a[aria-current] {
+  color: #fff;
+}
+.docs {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 720px);
+  gap: 72px;
+  padding: calc(var(--nav) + clamp(32px, 7vh, 72px)) 0 clamp(64px, 11vh, 120px);
+}
+.contents {
+  position: sticky;
+  top: calc(var(--nav) + 32px);
+  align-self: start;
+  display: grid;
+  gap: 4px;
+}
+.contents a {
+  padding: 6px 0;
+  color: var(--t2);
+  font-size: 15px;
+  text-decoration: none;
+}
+.contents a:hover {
+  color: #fff;
+}
+.docs article {
+  font-size: 16.5px;
+  line-height: 1.6;
+}
+.docs h1 {
+  font-size: clamp(36px, 4.4vw, 56px);
+}
+.docs h2 {
+  margin: 56px 0 14px;
+  font-size: 28px;
+  scroll-margin-top: 24px;
+}
+.docs p {
+  color: #ced2d6;
+  text-wrap: pretty;
+}
+.docs :is(p, ul) + p {
+  margin-top: 12px;
+}
+.docs .lead {
+  margin-top: 18px;
+  font-size: 18.5px;
+}
+.docs .aside {
+  margin-top: 12px;
+  color: var(--t2);
+  font-size: 15px;
+}
+.docs article a {
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+.docs ol,
+.docs ul {
+  display: grid;
+  gap: 10px;
+  padding-left: 1.4em;
+  color: #ced2d6;
+}
+.docs li::marker {
+  color: var(--t2);
+}
+.docs code {
+  font: 500 0.88em var(--mono);
+}
+.docs pre {
+  margin: 18px 0;
+  padding: 20px;
+  overflow: auto;
+  border-radius: 14px;
+  background: #1a1c1f;
+  line-height: 1.65;
+}
+.docs pre code {
+  font-size: 13.5px;
+}
+.table {
+  margin-top: 18px;
+  overflow: auto;
+}
+.docs table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: left;
+}
+.docs :is(th, td) {
+  padding: 10px 24px 10px 0;
+  vertical-align: top;
+}
+.docs th {
+  color: var(--t2);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.docs td:first-child {
+  width: 46%;
+}
+.docs td + td {
+  color: #ced2d6;
+}
+.docs dl {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+.docs dt {
+  color: var(--t2);
+  font-size: 15px;
+}
+.docs dd {
+  margin: 0;
+}
+@media (max-width: 860px) {
+  .docs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .contents {
+    position: static;
+    grid-template-columns: 1fr 1fr;
+    order: 0;
+  }
+}

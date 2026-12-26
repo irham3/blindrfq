@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BlindRFQ docs: sell or bid on BSC testnet</title>
+    <meta name="description" content="How to sell a token block or bid on one with BlindRFQ, get free test BNB, and see who can read each amount." />
+    <link rel="canonical" href="https://blindrfq.pages.dev/docs" />
+    <meta name="theme-color" content="#0b0c0e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="BlindRFQ docs" />
+    <meta property="og:description" content="How to sell a token block or bid on one with sealed bids." />
+    <meta property="og:image" content="https://blindrfq.pages.dev/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/node_modules/@fontsource-variable/mona-sans/wght.css" />
+    <link rel="stylesheet" href="/node_modules/@fontsource-variable/geist-mono/wght.css" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/docs.css" />
+  </head>
+  <body>
+    <a class="skip" href="#docs">Skip to the docs</a>
+    <header class="nav">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path fill="currentColor" d="M0 4h52v8H0zM0 20h52v8H0zM0 52h52v8H0z" />
+            <path class="mark-bid" d="M12 36h52v8H12z" />
+          </svg>
+          BlindRFQ
+        </a>
+        <nav aria-label="Site"><a href="/docs" aria-current="page">Docs</a></nav>
+        <a class="btn white" href="/#desk">Open the app</a>
+      </div>
+    </header>
+    <main class="wrap docs" id="docs">
+      <nav class="contents" aria-label="On this page">
+        <a href="#sell">Sell a block</a>
+        <a href="#bid">Bid on a block</a>
+        <a href="#gas">Get test BNB</a>
+        <a href="#read">Who can read what</a>
+        <a href="#limits">Limits</a>
+        <a href="#contracts">Contracts</a>
+        <a href="#code">Read a lot from code</a>
+      </nav>
+      <article>
+        <h1>Sell or bid on BSC testnet</h1>
+        <p class="lead">
+          Everything runs on the website. You need a browser wallet such as MetaMask and about 0.001 test BNB for fees.
+          To try a sealed bid without a wallet, use the <a href="/">example on the first screen</a>.
+        </p>
+
+        <h2 id="sell">Sell a block</h2>
+        <ol>
+          <li><a href="/#desk">Open the app</a> and choose "I want to sell". The button takes you through the wallet, the network, test BNB and test tokens.</li>
+          <li>Enter the block size and the lowest total you accept. Both are encrypted in your browser.</li>
+          <li>Paste the addresses of up to four buyers. If you have none, "Create test buyers" makes two in your browser.</li>
+          <li>Open the lot and send each buyer the invite link.</li>
+          <li>When bidding closes, anyone can press "Pick the winner". Then press "Read" to see your price and buyer.</li>
+          <li>Withdraw from your balance. The amount you take out is public, so avoid the exact price.</li>
+        </ol>
+
+        <h2 id="bid">Bid on a block</h2>
+        <ol>
+          <li>Choose "I want to bid", connect your wallet and send your address to the seller.</li>
+          <li>Open the invite link and press the button until the bid field appears. It mints the test money you bid with.</li>
+          <li>Enter your total. It is encrypted in your browser and held by the contract until the sale is settled.</li>
+          <li>After settlement, press "Read" to learn whether you won. A losing bid goes back to your balance.</li>
+        </ol>
+
+        <h2 id="gas">Get test BNB</h2>
+        <p>Two ways cost nothing. The other faucets give test BNB only to wallets that already hold real coins.</p>
+        <div class="table" role="region" aria-label="Test BNB sources" tabindex="0">
+          <table>
+            <thead><tr><th>Source</th><th>What it asks for</th></tr></thead>
+            <tbody>
+              <tr><td><a href="https://t.me/bnbchain_official_bot">BNB Chain's Telegram bot</a></td><td><strong>Free.</strong> A Telegram account. Up to 0.3 a day</td></tr>
+              <tr><td><a href="https://discord.gg/bnbchain">BNB Chain's Discord</a></td><td><strong>Free.</strong> A Discord account and a support ticket. Up to 0.3 a day</td></tr>
+              <tr><td><a href="https://www.bnbchain.org/en/testnet-faucet">BNB Chain's web faucet</a></td><td>0.002 real BNB in the wallet</td></tr>
+              <tr><td><a href="https://faucet.quicknode.com/binance-smart-chain/bnb-testnet">Quicknode</a></td><td>A small real balance in the wallet</td></tr>
+              <tr><td><a href="https://faucet.chainstack.com/bnb-testnet-faucet">Chainstack</a></td><td>An account, and 0.08 real ETH in the wallet</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="aside">Their rules as published on 26 December 2026. The free limits come from <a href="https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/">BNB Chain's docs</a>.</p>
+
+        <h2 id="read">Who can read what</h2>
+        <div class="table" role="region" aria-label="Who can read what" tabindex="0">
+          <table>
+            <thead><tr><th>Data</th><th>Readable by</th></tr></thead>
+            <tbody>
+              <tr><td>Block size</td><td>The seller and the invited buyers</td></tr>
+              <tr><td>Lowest total</td><td>The seller</td></tr>
+              <tr><td>A bid</td><td>The buyer who sent it</td></tr>
+              <tr><td>Sale price and winner</td><td>The seller, after settlement</td></tr>
+              <tr><td>Whether you won</td><td>You, after settlement</td></tr>
+              <tr><td>Seller, invited buyers, tokens, closing time</td><td>Everyone</td></tr>
+              <tr><td>Deposits and withdrawals</td><td>Everyone</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="limits">Limits</h2>
+        <ul>
+          <li>This is a prototype on a test network. Nobody has audited the contract.</li>
+          <li>A buyer who withdraws the whole block right after a sale hints that they won. A large deposit just before a lot hints at its size.</li>
+          <li>The seller always sells the first token of the pair, so the direction of the trade is public.</li>
+          <li>Reading an amount and paying out a withdrawal depend on Zama's servers. When they are down, funds stay in the contract until they answer.</li>
+        </ul>
+        <p>
+          The <a href="https://github.com/irham3/blindrfq/blob/main/THREAT-MODEL.md">threat model</a> covers the rest.
+          Zama runs its own <a href="https://www.zama.org/post/announcing-zama-confidential-rfq-private-beta">Confidential RFQ</a>
+          on Ethereum in private beta. That one uses approved makers and hides the direction. Here the seller picks the buyers.
+        </p>
+
+        <h2 id="contracts">Contracts</h2>
+        <p>BSC testnet, chain ID 97. The source of all three is <a href="https://repo.sourcify.dev/97/0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B">verified on Sourcify</a>.</p>
+        <dl>
+          <div><dt>BlindRFQ</dt><dd><a href="https://testnet.bscscan.com/address/0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B"><code>0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B</code></a></dd></div>
+          <div><dt>tBNBx, the test token for sale</dt><dd><a href="https://testnet.bscscan.com/address/0x43aa4436E44787440D016e1ba70c0FA39098a32b"><code>0x43aa4436E44787440D016e1ba70c0FA39098a32b</code></a></dd></div>
+          <div><dt>tUSD, the test money</dt><dd><a href="https://testnet.bscscan.com/address/0x1e61210b6bD3FaA575b5D92b3d27f6F4e8a4c214"><code>0x1e61210b6bD3FaA575b5D92b3d27f6F4e8a4c214</code></a></dd></div>
+        </dl>
+
+        <h2 id="code">Read a lot from code</h2>
+        <p>Run <code>npm i viem</code>, save this as <code>lot.mjs</code> and start it with <code>node lot.mjs</code>. It prints who took part in lot 1, then the five amounts as codes.</p>
+        <pre tabindex="0"><code>import { createPublicClient, http, parseAbi } from &quot;viem&quot;;
+import { bscTestnet } from &quot;viem/chains&quot;;
+
+const desk = &quot;0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B&quot;;
+const abi = parseAbi([
+  &quot;function getRequest(uint256 id) view returns (address seller, address baseToken, address quoteToken, uint64 deadline, bool settled, address[] buyers)&quot;,
+  &quot;function getRequestHandles(uint256 id) view returns (bytes32 size, bytes32 lowest, bytes32 best, bytes32 winner, bytes32 sold)&quot;,
+]);
+const chain = createPublicClient({ chain: bscTestnet, transport: http(&quot;https://bsc-testnet-rpc.publicnode.com&quot;) });
+
+console.log(await chain.readContract({ address: desk, abi, functionName: &quot;getRequest&quot;, args: [1n] }));
+console.log(await chain.readContract({ address: desk, abi, functionName: &quot;getRequestHandles&quot;, args: [1n] }));</code></pre>
+        <p>
+          To encrypt a bid yourself, see <a href="https://github.com/irham3/blindrfq/blob/main/web/src/lib/party.ts">party.ts</a>.
+          The full contract is <a href="https://github.com/irham3/blindrfq/blob/main/contracts/src/BlindRFQ.sol">BlindRFQ.sol</a>.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

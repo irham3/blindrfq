@@ -1,8 +1,5 @@
 import { useRef, useState } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
 import { useInView } from "motion/react";
-import { MOTION_OK } from "../lib/motion";
 import { BIDS, BLOCK, BUYERS, FLOOR, PRICE, YOURS, money } from "../lib/sale";
 import { Choice } from "./Choice";
 import { Say } from "./Say";
@@ -58,37 +55,27 @@ const DRAWERS: readonly Drawer[] = [
 ];
 
 function summary(reader: Reader, moment: Moment): string {
-  if (reader === "outsider") return "Everyone else holds no key. Block explorers, bots and rival traders see eight closed drawers";
+  if (reader === "outsider") return "Block explorers, bots and rival traders hold no key, so every drawer stays closed.";
   if (moment === "open")
     return reader === "seller"
-      ? "While bidding is open, the seller sees only the terms of the sale and never an amount bid"
-      : "An invited buyer reads the block size and their own bid, nothing about the others";
-  if (reader === "seller") return "The seller reads the price and the winner, and can never open a losing bid";
+      ? "While bidding is open, the seller reads only the terms of the sale."
+      : "An invited buyer reads the block size and their own bid.";
+  if (reader === "seller") return "The seller reads the price and the winner, and can never open a losing bid.";
   return reader === "winner"
-    ? "Buyer B learns that the bid won. The lowest price the seller set stays closed"
-    : "A losing buyer learns only that they lost, and gets the money back";
+    ? "Buyer B learns that the bid won. The seller's lowest price stays closed."
+    : "A losing buyer learns only that they lost, and gets the money back.";
 }
 
 export function Drawers() {
   const [reader, setReader] = useState<Reader>("seller");
   const [moment, setMoment] = useState<Moment>("settled");
   const cabinet = useRef<HTMLUListElement>(null);
-  const seen = useInView(cabinet, { once: true, amount: 0.35 });
-
-  useGSAP(() => {
-    gsap.matchMedia().add(MOTION_OK, () => {
-      gsap.fromTo(
-        cabinet.current,
-        { rotationX: 14, y: 60, transformPerspective: 1300, transformOrigin: "50% 100%" },
-        { rotationX: 0, y: 0, ease: "none", scrollTrigger: { trigger: cabinet.current, start: "top bottom", end: "top 45%", scrub: true } },
-      );
-    });
-  });
+  const seen = useInView(cabinet, { once: true, amount: 0.15 });
 
   return (
     <section className="keys" id="keys" aria-labelledby="keys-title">
       <div className="wrap">
-        <h2 id="keys-title">Each person's key opens different drawers</h2>
+        <h2 id="keys-title">Each key opens different drawers</h2>
         <p className="sub" role="status">
           <Say>{summary(reader, moment)}</Say>
         </p>
@@ -102,15 +89,14 @@ export function Drawers() {
             const allowed = from === "open" || (from === "settled" && moment === "settled");
             const slip = drawer.told?.[reader] ?? drawer;
             return (
-              <li key={drawer.name} className={allowed && seen ? "drawer is-open" : "drawer"} style={{ "--delay": `${index * 35}ms` }}>
+              <li key={drawer.name} className={allowed && seen ? "drawer is-open" : "drawer"} style={{ "--delay": `${index * 35}ms`, "--col": index % 4, "--row": Math.floor(index / 4) }}>
                 <div className={slip.wins && moment === "settled" ? "slip hit" : "slip"} aria-hidden={!allowed}>
                   <b>{slip.value}</b>
                   <span>{slip.note}</span>
                 </div>
                 <div className="front">
-                  <span className="plate">{drawer.name}</span>
+                  <b>{drawer.name}</b>
                   <small>{allowed && seen ? "open" : "locked"}</small>
-                  <i aria-hidden="true" />
                 </div>
               </li>
             );

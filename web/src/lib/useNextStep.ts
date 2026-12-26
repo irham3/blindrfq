@@ -21,6 +21,8 @@ export interface NextStep {
   busy?: boolean;
   /** Text the visitor needs on the other side of the link. */
   copy?: string;
+  /** Where the other ways are described. */
+  more?: { label: string; href: string };
 }
 
 /** The one thing between this visitor and a real trade, or nothing when the wallet is ready. */
@@ -59,9 +61,10 @@ export function useNextStep(deployment: Deployment, role: Role, action: ActionSt
   }
   if (gas.data && gas.data.value < ENOUGH_GAS) {
     return {
-      missing: "You need about 0.001 tBNB for fees. BNB Chain's Telegram bot gives it away, and this page sees it arrive. The web faucet asks for 0.002 real BNB first.",
+      missing: "You need about 0.001 tBNB for fees. BNB Chain's Telegram bot costs nothing, and this page sees the tBNB arrive. Web faucets ask for real coins in the wallet first.",
       label: "Open the Telegram bot",
       go: "https://t.me/bnbchain_official_bot",
+      more: { label: "Compare all sources", href: "/docs#gas" },
       copy: `I would like to get tBNB to my wallet ${address}`,
     };
   }

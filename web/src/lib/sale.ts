@@ -16,8 +16,10 @@ export const CODES = [
 export const YOURS = 1;
 
 export const money = (value: number) => Math.round(value).toLocaleString("en-US");
-/** The first characters of a ciphertext, short enough for a name plate. */
-export const plateCode = (buyer: number) => (CODES[buyer] ?? "").slice(0, 7);
+/** Characters of a code that fit on one line of a name plate. */
+const LINE = 8;
+/** The start of a ciphertext, as the two rows of a name plate. */
+export const inRows = (code: string) => [code.slice(0, LINE), code.slice(LINE, LINE * 2)];
 
 export type Role = "seller" | "buyer";
 

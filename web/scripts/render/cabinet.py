@@ -1,7 +1,7 @@
 """The two steel cabinets of the first screen, rendered with Cycles. See web/src/assets/box/SOURCES.md for the materials.
 
 BOX_DIR=<work folder> blender -b -P cabinet.py -- res=1 spp=240 shots=open,open-w,closed tag=z- g=1.15 key=62 inner=.12
-Add mask=1 for the outlines and n=12 border=440:230:940:560 shots=r01,... for the door frames. pack.py turns the results into the web pictures.
+Add mask=1 for the outlines and n=12 border=440:230:940:560 shots=r01,... for the door frames. For the large stills use res=1.7 border=0:0:940:960 shots=open,open-none,closed tag=b- (outlines: tag=bm-). pack.py turns the results into the web pictures.
 """
 import bpy, json, math, os, random, sys
 from mathutils import Vector
@@ -183,6 +183,7 @@ if bnd:
     x0,y0,x1,y1=[float(t) for t in bnd.split(":")]; r=sc.render; r.use_border=True; r.use_crop_to_border=True; r.border_min_x,r.border_max_x=x0/RX,x1/RX; r.border_min_y,r.border_max_y=1-y1/RY,1-y0/RY
 for s in SHOTS.split(","):
     red=not(s.endswith("-w") or s.startswith("w")); card.data.materials.clear(); card.data.materials.append(paper(red))
+    card.hide_render=s=="open-none"
     k=0 if s=="closed" else 1 if s.startswith("open") else int(s[1:])/float(arg.get("n",15))
     L.doors[1].rotation_euler=(0,0,math.radians(float(arg.get("swing",112)))*k); lamp.hide_render=k==0
     sc.render.filepath=S+f"box/{arg.get('tag','')}{s}.png"; bpy.ops.render.render(write_still=True)

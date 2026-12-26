@@ -16,13 +16,20 @@ def alpha(n): return np.asarray(Image.open(S+f'm-{n}.png').getchannel('A'),float
 def lift(im): return PAGE+np.asarray(im.convert('RGB'),float)*(255-PAGE)/255  # black becomes the page colour
 def cut(im,m):   # stills are transparent where the light ends, so no edge or tint can show
     return Image.fromarray(np.dstack([lift(im),m*255]).round().astype('uint8'),'RGBA')
-def flat(im,m):  # door frames cover the still below them, so they carry the page colour themselves
-    return Image.fromarray((PAGE+(lift(im)-PAGE)*m[...,None]).round().astype('uint8'))
 for src,out,box in (('z-open','open-red',(0,0,X,960)),('z-open-w','open-white',(0,0,X,960)),('z-closed','closed',(0,0,X,960)),('z-closed','chain',(X,0,1800,960))):
     cut(join(Image.open(S+src+'.png')),np.maximum(pool,alpha('open' if 'open' in src else 'closed'))).crop(box).save(W+f'assets/box/{out}.webp',quality=86,method=6)
-p2=pool[D[1]:D[3],D[0]:D[2]]
+# The large stills stand alone, so their light is centred on the one cabinet.
+k=1.7; big=(int(X*k),int(960*k)); yy,xx=np.mgrid[0:big[1],0:big[0]]/k
+solo=np.clip(1-((xx-440)/440)**2-np.where(yy<735,(yy-735)/430,(yy-735)/222)**2,0,1)**1.7
+def large(n): return Image.open(S+n).crop((0,0,*big))
+for src,out in (('open','solo-open'),('closed','solo-closed'),('open-none','solo-empty')):
+    mask=np.asarray(large(f"bm-{src.split('-')[0]}.png").getchannel('A'),float)/255
+    cut(large(f'b-{src}.png'),np.maximum(solo,mask)).save(W+f'assets/box/{out}.webp',quality=80,method=6)
+fronts=Image.open(S+'d-drawers.png'); dark=Image.new('RGB',fronts.size,(5,5,6)); dark.paste(fronts,(0,0),fronts)
+dark.save(W+'assets/box/drawers.webp',quality=80,method=6)
+for part in ('rule','slider'): Image.open(S+f'd-{part}.png').save(W+f'assets/box/{part}.webp',quality=82,method=6)
 for c,n in (('r','red'),('w','white')):
-    for i in range(1,12): flat(join(Image.open(S+f'z-{c}{i:02d}.png'),D[0],D[1]),np.maximum(p2,alpha(f'r{i:02d}'))).save(W+f'assets/box/{n}-{i:02d}.webp',quality=74,method=6)
+    for i in range(1,12): cut(Image.open(S+f'z-{c}{i:02d}.png'),alpha(f'r{i:02d}')).save(W+f'assets/box/{n}-{i:02d}.webp',quality=74,method=6)
 M=json.loads(re.search(r'MAP (.*)',open(S+'z.log').read()).group(1))
 def mat(q,w,h,dx):
     (ax,ay),(bx,by),(cx,cy)=q; r=lambda v:f'{v:.4f}'
