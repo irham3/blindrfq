@@ -1,0 +1,145 @@
+{
+  "chainId": 97,
+  "rehearsal": false,
+  "desk": "0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B",
+  "base": "0x43aa4436E44787440D016e1ba70c0FA39098a32b",
+  "quote": "0x1e61210b6bD3FaA575b5D92b3d27f6F4e8a4c214",
+  "requestId": "1",
+  "transactions": [
+    {
+      "step": "fund",
+      "hash": "0x52a679bda7ee032d647fe2dc189d13d4ce1b8900f3d767909e33b04db8b4d5c5",
+      "gas": "21000"
+    },
+    {
+      "step": "fund",
+      "hash": "0x610c83f7cbf5c540d084356a89797904ee684871131573b11cced822bafc1112",
+      "gas": "21000"
+    },
+    {
+      "step": "fund",
+      "hash": "0x017b3a5e856979c6fceb37ca95661968ae6f6e755022acf572bf4ecfbef2a4dd",
+      "gas": "21000"
+    },
+    {
+      "step": "fund",
+      "hash": "0xce3dc7e998ef5d471bf91849ef800e6092107ccd57a995a8bcf7582a098888c3",
+      "gas": "21000"
+    },
+    {
+      "step": "faucet",
+      "hash": "0x2deedaaad2fe21bdf772fb3d3db8428e78d09105c57661871aa38c6a48ac23ad",
+      "gas": "67783"
+    },
+    {
+      "step": "faucet",
+      "hash": "0xe2b6eaa132e9ef7e907656fb1e5e374445a9dc375398094bc8894782035512fb",
+      "gas": "50695"
+    },
+    {
+      "step": "faucet",
+      "hash": "0x6665b05a15a69d8adcc490de2acaf6de5738c7827c4c9aa6dcac27997b733557",
+      "gas": "50695"
+    },
+    {
+      "step": "faucet",
+      "hash": "0xb9d5157d0c0494707d815efb28c00247d89d59cf5bb132820cfa17e107e493c0",
+      "gas": "67795"
+    },
+    {
+      "step": "faucet",
+      "hash": "0xeeb2307676c9bfe6a8fa800cc7697fd62253b275f5c4097b3d6b10208f6ef040",
+      "gas": "50695"
+    },
+    {
+      "step": "approve",
+      "hash": "0x831a0d453a26d5f418e14831e675dbb0c382f3f8bcda7fb87a724483cbff2bba",
+      "gas": "46128"
+    },
+    {
+      "step": "approve",
+      "hash": "0xcf0d0e642f36105caf8c23adaa3487a3835611480905f553bc1795e42a292b7e",
+      "gas": "46128"
+    },
+    {
+      "step": "approve",
+      "hash": "0x86a6cab4ad35edc3ef62d10ba366a7a3ff6aed065a95eefc590468b6e1fc49e7",
+      "gas": "46128"
+    },
+    {
+      "step": "approve",
+      "hash": "0xefbf2a58e8d4a2b21b85ca63cc405aecee65dd0e024225368756beb8573ecd14",
+      "gas": "46128"
+    },
+    {
+      "step": "approve",
+      "hash": "0x5a84619fee756376e22616e6711b72a80043ddec6a0368964888bfa4db979e31",
+      "gas": "46116"
+    },
+    {
+      "step": "deposit",
+      "hash": "0x84239578a3914532d2b182bc95947d4e7dabd80394a8db374ca47166a91237d9",
+      "gas": "230529"
+    },
+    {
+      "step": "deposit",
+      "hash": "0xa8006220a82013c04bd2a42ef28b09a0185ac92350c0b5f50d480bf7064c6b87",
+      "gas": "196329"
+    },
+    {
+      "step": "deposit",
+      "hash": "0x6606908bba1e55b512a5266ba0fd1241afa2c5e56350ffc56d1174cbccbae57d",
+      "gas": "176425"
+    },
+    {
+      "step": "deposit",
+      "hash": "0x4fc2de28b5f9312a782beae972df6c53b6d425ac520425844f6cea85c5b4131b",
+      "gas": "176425"
+    },
+    {
+      "step": "deposit",
+      "hash": "0x03def64199af22143305ad55c86a4c1a8340deb8f85ee3ea3b06b6dfc7f0ffa7",
+      "gas": "230513"
+    },
+    {
+      "step": "createRequest",
+      "hash": "0x0e0f7780e54f41bd5b082ff4d3d8bb6cd7352aa7aa554d5ea3f7fdd011f4a8e6",
+      "gas": "1015185"
+    },
+    {
+      "step": "submitQuote",
+      "hash": "0xe169df2b306d8fff0af933894ac043e7552435a16950b445a820c011204ed02b",
+      "gas": "621462"
+    },
+    {
+      "step": "submitQuote",
+      "hash": "0x27dcb7c24b5e12e36d88018b2256841f83e9655c3ce02edf60c3b88c50e48e66",
+      "gas": "623811"
+    },
+    {
+      "step": "submitQuote",
+      "hash": "0x514c81b328ef79bfe29d5dbc72cc3d4080213980cb51c5ae07c370cca5081901",
+      "gas": "628617"
+    },
+    {
+      "step": "submitQuote",
+      "hash": "0xb3b506ac0b11ad1bac595af4661ada984e2c9538b109154cfbf19090f6e57f7f",
+      "gas": "626212"
+    },
+    {
+      "step": "settle",
+      "hash": "0xe4e2e1fe2123c13bbe3998411cbabb38ca0759929f7c46b7e7c4af40e4163004",
+      "gas": "2040423"
+    },
+    {
+      "step": "requestWithdrawal",
+      "hash": "0xbec26e6b140c744253dbd1a617abd52dec4c295be89bf4cebe89cf49c2bade2c",
+      "gas": "349566"
+    },
+    {
+      "step": "finalizeWithdrawal",
+      "hash": "0xaa25c58d5ecd4afc8f2a7f89b4e75f097a74bf1b2fdb8726153b7d7539720b16",
+      "gas": "442218"
+    }
+  ]
+}
