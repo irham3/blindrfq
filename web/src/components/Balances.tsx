@@ -3,10 +3,10 @@ import { useDecryptPublicValues } from "@zama-fhe/react-sdk";
 import { useAccount, usePublicClient, useReadContract, useReadContracts } from "wagmi";
 import { parseEventLogs, type Address } from "viem";
 import { blindRFQAbi } from "../abi/BlindRFQ";
-import { mockTokenAbi } from "../abi/MockToken";
 import type { Deployment } from "../lib/deployment";
 import { toUnits } from "../lib/amount";
 import { useAction } from "../lib/useAction";
+import { useDeposit } from "../lib/useDeposit";
 import { useSend } from "../lib/useSend";
 import { Sealed } from "./Sealed";
 import { Status } from "./Status";
@@ -16,6 +16,7 @@ function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symb
   const [amount, setAmount] = useState("1000");
   const action = useAction();
   const send = useSend();
+  const putIn = useDeposit(desk);
   const proveDecryption = useDecryptPublicValues();
   const balance = useReadContract({
     address: desk,
@@ -27,13 +28,7 @@ function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symb
 
   function deposit() {
     action.run(async (step) => {
-      const units = toUnits(amount);
-      step("Minting test tokens");
-      await send({ address: token, abi: mockTokenAbi, functionName: "faucet", args: [units] });
-      step("Approving");
-      await send({ address: token, abi: mockTokenAbi, functionName: "approve", args: [desk, units] });
-      step("Depositing");
-      await send({ address: desk, abi: blindRFQAbi, functionName: "deposit", args: [token, units] });
+      await putIn(token, toUnits(amount), step);
     });
   }
 

@@ -58,8 +58,8 @@ export function PublicRecord() {
           <div>
             <h2 id="record-title">A real sale, as the public saw it</h2>
             <p>
-              This is the full record of one sale on BSC testnet, 26 December 2026. Switch to an ordinary contract to
-              see what the same sale would have told everyone
+              Every line the chain kept about lot 1, sold on BSC testnet on 26 December 2026. Switch to an ordinary
+              contract to see what the same sale would have told everyone.
             </p>
           </div>
           <Choice label="Contract type" options={CONTRACTS} value={contract} onChange={setContract} light />
@@ -106,8 +106,8 @@ export function PublicRecord() {
               </strong>
               <Say>
                 {open
-                  ? "500 tBNBx for sale, 298,000 at the least, four bids, sold to buyer B for 301,200"
-                  : "Block size, lowest price and four bids. The log also leaves out the price and the winner"}
+                  ? "500 tBNBx for sale, 298,000 at the least, four bids, sold to buyer B for 301,200."
+                  : "Block size, lowest price and four bids. The log also leaves out the price and the winner."}
               </Say>
             </div>
           </aside>

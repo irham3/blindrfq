@@ -1,17 +1,17 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { CaretDown, Pause, Play } from "@phosphor-icons/react";
-import type { BidBox, Frame, View } from "../lib/bank";
-import { clamp } from "../lib/ease";
+import { CaretDown } from "@phosphor-icons/react";
 import { MOTION_OK, prefersStill } from "../lib/motion";
-import { BLOCK, BUYERS, FLOOR, HANDLES, PRICE, YOURS, decide, money, opens, plateCode, type Outcome, type Terms } from "../lib/sale";
-import { useBank } from "../lib/useBank";
+import { BLOCK, BUYERS, CODES, FLOOR, PRICE, YOURS, decide, inRows, money, opens, type Outcome, type Terms } from "../lib/sale";
 import { AmountSlider } from "./AmountSlider";
+import { BoxView, PAPER_DROP, type Card } from "./BoxView";
 import { Choice } from "./Choice";
-import { FlatBoxes } from "./FlatBoxes";
-import { BnbSymbol } from "./Logos";
+import { BnbSymbol, ZamaLogo } from "./Logos";
 import { Say } from "./Say";
+
+/** Large, so it loads when a visitor turns to the bidding side, not with the page. */
+const loadSealing = () => import("../lib/sealBid");
 
 const SIZES = [100, 500, 1000];
 const SIDES = [
@@ -21,184 +21,73 @@ const SIDES = [
 /** Slider limits for the 500 block. Other sizes scale with them. */
 const RANGE = { min: 290_000, max: 310_000, step: 200 };
 
+type Phase = "result" | "open" | "sealing" | "failed" | "collecting" | "comparing";
+
 interface Telling {
   title: string;
   why: string;
-  you: string;
-  chain: string;
 }
 
-const COLLECTING: Telling = {
-  title: "Collecting four bids",
-  why: "Each buyer sends an encrypted amount",
-  you: "Four slips you can't read",
-  chain: "Four codes, no amounts",
-};
-const COMPARING: Telling = {
-  title: "Comparing locked bids",
-  why: "The contract keeps the higher one each time and never sees a number",
-  you: "Still locked",
-  chain: "Encrypted work, no amounts",
+const STEPS: Record<Exclude<Phase, "result">, Telling> = {
+  open: { title: "Your bid is not sealed yet", why: "Three other buyers have sent theirs. Set your total, then seal it." },
+  sealing: { title: "Encrypting your bid", why: "Your browser fetches Zama's public key first, so this can take 30 seconds." },
+  failed: { title: "Zama did not answer", why: "Your bid has not left this page. Try again in a moment." },
+  collecting: { title: "Collecting four bids", why: "Each buyer sends an encrypted amount." },
+  comparing: { title: "Comparing locked bids", why: "The contract keeps the higher one each time and never sees a number." },
 };
 
 function result({ role, mine }: Terms, { bids, winner, sold }: Outcome): Telling {
-  const chain = "A sale closed. No price, no winner, no result";
   if (role === "seller") {
-    const price = money(bids[winner] ?? 0);
     return sold
-      ? {
-          title: `Sold for ${price} tUSD`,
-          why: `Buyer ${BUYERS[winner]} bid the most. The other three bids stay sealed, even for you`,
-          you: `Buyer ${BUYERS[winner]} pays ${price} tUSD. Losing bids stay locked`,
-          chain,
-        }
-      : {
-          title: "No sale, you keep the block",
-          why: "Nobody reached your lowest price. You are not told how close they came",
-          you: "No door opens. You learn no price and no buyer",
-          chain,
-        };
+      ? { title: `Sold for ${money(bids[winner] ?? 0)} tUSD`, why: `Buyer ${BUYERS[winner]} bid the most and gets the block.` }
+      : { title: "No sale, you keep the block", why: "Nobody reached your lowest total. You are not told how close they came." };
   }
   return sold && winner === YOURS
-    ? {
-        title: "You won the block",
-        why: `You pay ${money(mine)} tUSD. Only you and the seller can read that`,
-        you: "Your own bid, and that it won. Other bids stay locked",
-        chain,
-      }
-    : {
-        title: "Not yours this time",
-        why: `Your ${money(mine)} tUSD comes back. You are not told who won or for how much`,
-        you: "Your own bid, and that it did not win",
-        chain,
-      };
+    ? { title: "You won the block", why: `You pay ${money(mine)} tUSD. Only you and the seller can read that.` }
+    : { title: "Not yours this time", why: `Your ${money(mine)} tUSD comes back. You are not told who won or for how much.` };
 }
 
-/** What the 3D view reads on every frame, kept outside React. */
-interface Live {
-  terms: Terms;
-  outcome: Outcome;
-  running: boolean;
-  doors: number[];
-  papers: number[];
-  lamps: number[];
+/** The lines under the seller's or buyer's own cabinet. */
+function readable(terms: Terms, outcome: Outcome, done: boolean): Telling {
+  if (!done) return { title: "Four locked doors", why: "Nobody can read a bid while the sale runs." };
+  if (terms.role === "buyer") return { title: "Your own bid", why: "The other three stay locked." };
+  return outcome.sold
+    ? { title: "The best bid", why: "The other three stay locked, even for you." }
+    : { title: "No door opens", why: "You learn no price and no buyer." };
 }
 
-function viewOf(side: "you" | "chain", live: () => Live, measure: (side: "you" | "chain") => Frame | undefined): View {
-  const you = side === "you";
-  function dress(box: BidBox, buyer: number) {
-    const { terms, outcome, running, doors, papers, lamps } = live();
-    const own = you && terms.role === "buyer" && buyer === YOURS;
-    const door = you ? (doors[buyer] ?? 0) : 0;
-    box.plate.write(you ? (own ? "yours" : "locked") : plateCode(buyer));
-    box.paper.write(own ? money(terms.mine) : (HANDLES[buyer] ?? ""), !own);
-    box.dropped = papers[buyer] ?? 0;
-    box.open = door;
-    box.wins = you && outcome.sold && buyer === outcome.winner;
-    box.lampWins = box.wins && door > 0.5 && !running;
-    box.lamp = box.lampWins ? 1.3 : (lamps[buyer] ?? 0);
-    if (door > 0) box.slip.write(money(outcome.bids[buyer] ?? 0), terms.role === "buyer" ? "Your bid" : "Best bid", box.wins);
-  }
-  return {
-    light: you ? 0.9 : 0.72,
-    pose: { yaw: you ? -0.2 : -0.3, pitch: 0.17, focus: [0, 1.62, 0.4], zoom: 1 },
-    frame: (width, height) => measure(side) ?? { rect: [0, 0, width, height], spot: [0, 0, 0, 0] },
-    apply: (boxes) => boxes.forEach(dress),
-  };
+/** What stands in box B once the sale is over. */
+function cardFor({ role }: Terms, outcome: Outcome): Card | undefined {
+  if (!opens(YOURS, role, outcome)) return undefined;
+  const wins = outcome.sold && outcome.winner === YOURS;
+  return { tone: wins ? "red" : "white", title: role === "buyer" ? "Your bid" : "Best bid", amount: money(outcome.bids[YOURS] ?? 0) };
 }
 
-interface Props {
-  paused: boolean;
-  onPause: (paused: boolean) => void;
-}
-
-export function Hero({ paused, onPause }: Props) {
+export function Hero() {
   const [terms, setTerms] = useState<Terms>({ role: "seller", size: BLOCK, floor: FLOOR, mine: PRICE });
-  const [step, setStep] = useState<Telling>();
-  const outcome = decide(terms);
-  const told = step ?? result(terms, outcome);
-  const selling = terms.role === "seller";
-  const scale = terms.size / BLOCK;
-
+  const [phase, setPhase] = useState<Phase>("result");
+  const [sealed, setSealed] = useState<string>();
   const root = useRef<HTMLElement>(null);
-  const chainPane = useRef<HTMLDivElement>(null);
-  const youSpot = useRef<HTMLDivElement>(null);
-  const chainSpot = useRef<HTMLDivElement>(null);
   const show = useRef<gsap.core.Timeline>(null);
-  const live = useRef<Live>({ terms, outcome, running: false, doors: [0, 0, 0, 0], papers: [0, 0, 0, 0], lamps: [0, 0, 0, 0] });
+  /** Changes with every edit, so an answer for an older bid is dropped. */
+  const turn = useRef(0);
 
-  function measure(side: "you" | "chain"): Frame | undefined {
-    if (!root.current || !chainPane.current || !youSpot.current || !chainSpot.current) return;
-    const hero = root.current.getBoundingClientRect();
-    const pane = chainPane.current.getBoundingClientRect();
-    const you = youSpot.current.getBoundingClientRect();
-    const chain = chainSpot.current.getBoundingClientRect();
-    const stacked = innerWidth < 640;
-    const cut = pane.left - hero.left + (stacked ? 0 : parseFloat(getComputedStyle(chainPane.current).paddingLeft) / 2);
-    const top = stacked ? pane.top - hero.top : 0;
-    const spot = side === "you" ? you : chain;
-    return {
-      rect: side === "you" ? [0, top, cut - 1, hero.height - top] : [cut, top, hero.width - cut, hero.height - top],
-      spot: [spot.left - hero.left + spot.width / 2, spot.top - hero.top + spot.height / 2, Math.min(you.width, chain.width), spot.height],
-    };
-  }
+  const outcome = decide(terms);
+  const selling = terms.role === "seller";
+  const done = phase === "result";
+  const busy = phase === "sealing" || phase === "collecting" || phase === "comparing";
+  const told = done ? result(terms, outcome) : STEPS[phase];
+  const mineToRead = readable(terms, outcome, done);
+  const scale = terms.size / BLOCK;
+  const won = done && outcome.sold && (selling || outcome.winner === YOURS);
 
-  function swingDoors(seconds: number) {
-    const { terms: now, outcome: end, running, doors } = live.current;
-    for (const buyer of BUYERS.keys()) {
-      const goal = !running && opens(buyer, now.role, end) ? 1 : 0;
-      const was = doors[buyer] ?? 0;
-      doors[buyer] = prefersStill() ? goal : was + clamp(goal - was, -seconds * 1.7, seconds * 1.15);
-    }
-  }
+  const locked = BUYERS.map((_, buyer) => [!selling && buyer === YOURS ? "yours" : "locked"]);
+  const codes = BUYERS.map((_, buyer) => {
+    if (selling || buyer !== YOURS) return inRows(CODES[buyer] ?? "");
+    return sealed ? inRows(sealed) : ["no bid yet"];
+  });
 
-  const { canvas, bank, state } = useBank(
-    () => ({ views: [viewOf("you", () => live.current, measure), viewOf("chain", () => live.current, measure)], onFrame: swingDoors }),
-    paused,
-  );
-
-  useEffect(() => {
-    Object.assign(live.current, { terms, outcome });
-    bank.current?.poke();
-  }, [terms, outcome, bank]);
-
-  function stop() {
-    show.current?.kill();
-    show.current = null;
-    live.current.running = false;
-    live.current.papers.fill(0);
-    live.current.lamps.fill(0);
-    setStep(undefined);
-  }
-
-  function change(next: Partial<Terms>) {
-    stop();
-    setTerms({ ...terms, ...next });
-  }
-
-  function run(event: FormEvent) {
-    event.preventDefault();
-    if (state !== "live") return;
-    stop();
-    const { papers, lamps } = live.current;
-    live.current.running = true;
-    setStep(COLLECTING);
-    const timeline = gsap.timeline({ onUpdate: () => bank.current?.poke(), onComplete: stop });
-    papers.forEach((_, buyer) => timeline.fromTo(papers, { [buyer]: 0.001 }, { [buyer]: 1, duration: 1.15, ease: "power1.inOut" }, 0.5 + buyer * 0.28));
-    timeline.call(setStep, [COMPARING], 2.6);
-    let best = 0;
-    for (let buyer = 1; buyer < BUYERS.length; buyer++) {
-      const at = 2.2 + buyer * 0.62;
-      const before = best;
-      if ((outcome.bids[buyer] ?? 0) > (outcome.bids[best] ?? 0)) best = buyer;
-      const loser = best === buyer ? before : buyer;
-      timeline.to(lamps, { [before]: 3, [buyer]: 3, duration: 0.16 }, at).to(lamps, { [loser]: 0, duration: 0.2 }, at + 0.38);
-    }
-    timeline.to(lamps, { 0: 0, 1: 0, 2: 0, 3: 0, duration: 0.3 }, 4.6);
-    show.current = timeline;
-  }
-
-  useGSAP(
+  const { contextSafe } = useGSAP(
     () => {
       gsap.matchMedia().add(MOTION_OK, () => {
         gsap.from(".pitch > *", { opacity: 0, y: 20, duration: 0.55, stagger: 0.09, ease: "power2.out" });
@@ -209,18 +98,87 @@ export function Hero({ paused, onPause }: Props) {
     { scope: root },
   );
 
+  function stop() {
+    turn.current += 1;
+    show.current?.revert();
+    show.current = null;
+  }
+
+  function change(next: Partial<Terms>) {
+    stop();
+    const now = { ...terms, ...next };
+    setTerms(now);
+    setSealed(undefined);
+    setPhase(now.role === "seller" ? "result" : "open");
+    if (now.role === "buyer") void loadSealing();
+  }
+
+  /** Four bids drop in, the contract compares them two at a time, then the result shows. */
+  function play() {
+    if (prefersStill()) {
+      setPhase("result");
+      return;
+    }
+    contextSafe(() => {
+      setPhase("collecting");
+      const timeline = gsap.timeline({ onComplete: () => setPhase("result") });
+      for (const buyer of BUYERS.keys()) {
+        const at = 0.6 + buyer * 0.26;
+        timeline.set(`.bid-${buyer}`, { opacity: 1 }, at).fromTo(`.bid-${buyer}`, { y: 0 }, { y: PAPER_DROP, duration: 0.62, ease: "power2.in" }, at);
+      }
+      timeline.call(setPhase, ["comparing"], 2.1);
+      let best = 0;
+      for (let buyer = 1; buyer < BUYERS.length; buyer++) {
+        const at = 1.6 + buyer * 0.55;
+        const pair = [`.lamp-${best}`, `.lamp-${buyer}`];
+        const before = best;
+        if ((outcome.bids[buyer] ?? 0) > (outcome.bids[best] ?? 0)) best = buyer;
+        timeline.to(pair, { opacity: 1, duration: 0.14 }, at).to(`.lamp-${best === buyer ? before : buyer}`, { opacity: 0, duration: 0.18 }, at + 0.34);
+      }
+      timeline.to(".lamp", { opacity: 0, duration: 0.25 }, 3.8);
+      show.current = timeline;
+    })();
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    stop();
+    if (selling) {
+      play();
+      return;
+    }
+    const asked = turn.current;
+    setSealed(undefined);
+    setPhase("sealing");
+    void loadSealing()
+      .then(({ sealBid }) => sealBid(terms.mine))
+      .then(
+        (code) => {
+          if (asked !== turn.current) return;
+          setSealed(code);
+          play();
+        },
+        () => asked === turn.current && setPhase("failed"),
+      );
+  }
+
   return (
-    <section
-      className={state === "off" ? "hero no-3d" : "hero"}
-      ref={root}
-      aria-labelledby="hero-title"
-      onPointerMove={(event) => {
-        if (event.pointerType !== "mouse" || paused || prefersStill()) return;
-        bank.current?.point((event.clientX / innerWidth) * 2 - 1, (event.clientY / innerHeight) * 2 - 1);
-      }}
-    >
-      <canvas ref={canvas} aria-hidden="true" />
-      <div className="shade" aria-hidden="true" />
+    <section className="hero" ref={root} aria-labelledby="hero-title">
+      <svg className="defs" aria-hidden="true">
+        <linearGradient id="paper" x2="0" y2="1">
+          <stop offset="0" stopColor="#dcdcda" />
+          <stop offset="1" stopColor="#a9a9a8" />
+        </linearGradient>
+        <radialGradient id="lamp">
+          <stop offset="0" stopColor="#ffd9c9" />
+          <stop offset=".12" stopColor="#ff4a1f" />
+          <stop offset=".3" stopColor="#ff4a1f" stopOpacity=".42" />
+          <stop offset="1" stopColor="#ff4a1f" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id="above-slot">
+          <rect x="0" y="-60" width="104" height="65" />
+        </clipPath>
+      </svg>
       <div className="wrap hero-grid">
         <div className="pitch">
           <h1 id="hero-title">
@@ -229,11 +187,11 @@ export function Hero({ paused, onPause }: Props) {
           </h1>
           <p>
             Buyers send sealed bids. A contract on BNB Chain picks the highest one without reading any of them
-            <span className="more">, so the price and the losing bids stay off the public record</span>
+            <span className="more">, so the price and the losing bids stay off the public record</span>.
           </p>
         </div>
 
-        <form className="ticket" aria-label="Example sale" onSubmit={run}>
+        <form className="ticket" aria-label="Example sale" onSubmit={submit}>
           <Choice label="Your side of the sale" options={SIDES} value={terms.role} onChange={(role) => change({ role })} />
           <div className="ticket-row">
             <label htmlFor="block-size">Block for sale</label>
@@ -277,7 +235,7 @@ export function Hero({ paused, onPause }: Props) {
               onChange={(value) => change(selling ? { floor: value } : { mine: value })}
             />
           </div>
-          <div className={!step && outcome.sold && (selling || outcome.winner === YOURS) ? "result win" : "result"} role="status">
+          <div className={won ? "result win" : "result"} role="status">
             <strong>
               <Say>{told.title}</Say>
             </strong>
@@ -285,38 +243,47 @@ export function Hero({ paused, onPause }: Props) {
               <Say>{told.why}</Say>
             </p>
           </div>
-          <button className="btn white wide run-sale" type="submit" disabled={step !== undefined || state !== "live"}>
-            <Play weight="fill" aria-hidden="true" />
-            {step ? "Running" : "Run this sale"}
+          <button className={selling ? "btn white wide run-sale" : "btn white wide"} type="submit" disabled={busy}>
+            {selling ? (busy ? "Running" : "Run this sale") : busy ? "Sealing" : phase === "failed" ? "Try again" : "Seal my bid"}
           </button>
+          <p className="ticket-note">
+            {selling ? (
+              "Replays the bids of lot 1, a real testnet sale."
+            ) : (
+              <>
+                Encrypted here with <ZamaLogo />, no wallet needed. Nothing is sent to the contract.
+              </>
+            )}
+          </p>
         </form>
 
-        <div className="pane you">
-          <h2>{selling ? "You, the seller, see" : "You, buyer B, see"}</h2>
-          <div className="spot" ref={youSpot} data-spot>
-            <FlatBoxes outcome={outcome} viewer={terms.role} />
-          </div>
-          <p>
-            <Say>{told.you}</Say>
-          </p>
-        </div>
-        <div className="pane chain" ref={chainPane}>
-          <h2>
-            <BnbSymbol />
-            BNB Chain sees
-          </h2>
-          <div className="spot" ref={chainSpot} data-spot>
-            <FlatBoxes outcome={outcome} viewer="chain" />
-          </div>
-          <p>
-            <Say>{told.chain}</Say>
-          </p>
+        <div className="views">
+          <BoxView
+            side="you"
+            alt={`Four steel boxes with a slot in each door. ${mineToRead.title}. ${mineToRead.why}`}
+            plates={locked}
+            card={done ? cardFor(terms, outcome) : undefined}
+          >
+            <h2>{selling ? "You, the seller, see" : "You, buyer B, see"}</h2>
+            <p>
+              <strong>
+                <Say>{mineToRead.title}</Say>
+              </strong>
+              <Say>{mineToRead.why}</Say>
+            </p>
+          </BoxView>
+          <BoxView side="chain" alt="The same four boxes, all closed. Each name plate shows a code instead of a bid" plates={codes}>
+            <h2>
+              <BnbSymbol />
+              BNB Chain sees
+            </h2>
+            <p>
+              <strong>{selling || sealed ? "Four codes" : "Three codes"}</strong>
+              No price, no winner, no result.
+            </p>
+          </BoxView>
         </div>
       </div>
-      <button className="pause" type="button" onClick={() => onPause(!paused)}>
-        {paused ? <Play weight="fill" aria-hidden="true" /> : <Pause weight="fill" aria-hidden="true" />}
-        <span>{paused ? "Resume motion" : "Pause motion"}</span>
-      </button>
     </section>
   );
 }

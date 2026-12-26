@@ -5,7 +5,7 @@ const MAX_UINT64 = 2n ** 64n - 1n;
 
 /** Parse a user-typed token amount into base units, or throw a message fit to show. */
 export function toUnits(text: string): bigint {
-  const trimmed = text.trim();
+  const trimmed = text.trim().replace(/,(?=\d{3}(\D|$))/g, "");
   if (!/^\d+(\.\d{1,6})?$/.test(trimmed)) throw new Error("Enter a positive number with up to 6 decimals");
   const units = parseUnits(trimmed, DECIMALS);
   if (units === 0n || units > MAX_UINT64) throw new Error("Amount is out of range");
