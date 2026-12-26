@@ -67,17 +67,17 @@ function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symb
   }
 
   return (
-    <div className="row">
+    <div className="token">
       <span className="symbol">{symbol}</span>
       <Sealed handle={balance.data} />
-      <label className="amount">
+      <label>
         <span className="visually-hidden">{symbol} amount</span>
         <input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} />
       </label>
-      <button type="button" onClick={deposit} disabled={action.busy}>
+      <button type="button" className="btn white" onClick={deposit} disabled={action.busy}>
         Deposit
       </button>
-      <button type="button" className="quiet" onClick={withdraw} disabled={action.busy}>
+      <button type="button" className="btn dark" onClick={withdraw} disabled={action.busy}>
         Withdraw
       </button>
       {unfinished.ids.map((id) => (

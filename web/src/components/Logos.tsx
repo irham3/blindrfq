@@ -2,9 +2,14 @@
 const PATH = "/brand/partners";
 
 export function BnbChainLogo() {
-  return <img className="tech-logo bnb" src={`${PATH}/bnb-chain-logo.svg`} alt="BNB Chain" width="319" height="56" />;
+  return <img className="bnb" src={`${PATH}/bnb-chain-logo.svg`} alt="BNB Chain" width="319" height="56" />;
 }
 
-export function ZamaLogo({ ink = "white" }: { ink?: "white" | "black" }) {
-  return <img className="tech-logo zama" src={`${PATH}/zama-logo-${ink}.svg`} alt="Zama" width="116" height="24" />;
+/** Only beside the words "BNB Chain", so it needs no text of its own. */
+export function BnbSymbol() {
+  return <img className="bnb-symbol" src={`${PATH}/bnb-chain-symbol.svg`} alt="" width="20" height="20" />;
+}
+
+export function ZamaLogo() {
+  return <img className="zama" src={`${PATH}/zama-logo-white.svg`} alt="Zama" width="116" height="24" />;
 }

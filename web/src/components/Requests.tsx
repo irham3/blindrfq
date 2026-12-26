@@ -32,7 +32,7 @@ export function Requests({ deployment }: { deployment: Deployment }) {
         </ol>
       </MotionConfig>
       {total > shown && (
-        <button type="button" className="quiet" onClick={() => setShown(shown + PAGE)}>
+        <button type="button" className="btn dark" onClick={() => setShown(shown + PAGE)}>
           Show older lots
         </button>
       )}

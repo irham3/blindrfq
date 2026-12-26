@@ -62,7 +62,7 @@ A WebGL fragment shader draws a ledger in perspective: rows of redaction blocks,
 - Accessibility: a barred cell carries a text label ("sealed"), and the DOM holds no plaintext behind the bar.
 
 ## Tender table round (23 December 2026)
-The site uses this design. It replaced the ledger described above.
+The site used this design until 26 December. It replaced the ledger described above, and the steel boxes below replaced it.
 
 ### What each object stands for
 
@@ -124,3 +124,20 @@ Awwwards Site of the Day, 25 July 2018. Seen as a thumbnail only.
 - Change: the visitor stands at the table and works the boxes.
 
 Pinterest showed a blank page when signed out, so nothing here comes from it.
+
+## Steel box round (26 December 2026)
+The site uses this design. All five were opened and captured at 1280x800 before any CSS.
+
+| Reference | What it gave |
+|---|---|
+| [T3 Code](https://t3.codes/) | Near-black base, a large tight headline and a real control as the main object of a screen |
+| [Better Stack](https://betterstack.com/) | One lit scene behind a left aligned headline, then light sections with framed product UI |
+| [Teenage Engineering TP-7](https://teenage.engineering/products/tp-7) | Black metal under low light, engraved labels and one small red point that means something |
+| [Turnkey](https://www.turnkey.com/) | A studio lit 3D object for a security product, with sober type |
+| [Ledger](https://www.ledger.com/), [Linear](https://linear.app/) | White main button on dark, a neutral interface and a rare accent |
+
+- World: four steel bid boxes on a dark desk. A bid goes in through the slot, and a door opens only for someone who holds the key.
+- Colour: graphite with cool light grey sections. Vermilion marks the bid that wins, and one bar of the logo.
+- Type: Mona Sans for text and headings, Geist Mono for amounts, hashes and code.
+- Hero: an order ticket beside the same boxes seen twice, by you and by BNB Chain.
+- Motion: Three.js draws the boxes, GSAP runs the example sale and the scroll scene, Motion swaps text and Lenis smooths the scroll. The page has a pause button. Reduced motion shows the finished sale, and a flat drawing stands in when WebGL is missing.

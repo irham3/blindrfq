@@ -75,7 +75,7 @@ export function TestMakerDesk({ deployment, id, makers, open, settled }: Props) 
             </label>
           );
         })}
-        <button type="submit" disabled={action.busy}>
+        <button type="submit" className="btn white" disabled={action.busy}>
           Lock in their bids
         </button>
         <Status action={action} />
@@ -86,7 +86,7 @@ export function TestMakerDesk({ deployment, id, makers, open, settled }: Props) 
   return (
     <div className="inline">
       {results.length === 0 && (
-        <button type="button" className="quiet" onClick={openResults} disabled={action.busy}>
+        <button type="button" className="btn dark" onClick={openResults} disabled={action.busy}>
           Read the test buyers' results
         </button>
       )}

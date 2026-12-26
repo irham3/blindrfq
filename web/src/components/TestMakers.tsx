@@ -48,11 +48,11 @@ export function TestMakers({ deployment, onInvite }: { deployment: Deployment; o
       </p>
       {makers.length > 0 && <p className="hint">Test buyers: {makers.map(shortAddress).join(", ")}</p>}
       <div className="inline">
-        <button type="button" className="quiet" onClick={prepare} disabled={action.busy}>
+        <button type="button" className="btn dark" onClick={prepare} disabled={action.busy}>
           {makers.length > 0 ? "Top up the test buyers" : "Create test buyers"}
         </button>
         {makers.length > 0 && !action.busy && (
-          <button type="button" className="quiet" onClick={() => onInvite(makers)}>
+          <button type="button" className="btn dark" onClick={() => onInvite(makers)}>
             Invite them below
           </button>
         )}

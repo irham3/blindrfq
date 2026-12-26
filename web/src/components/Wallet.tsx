@@ -12,7 +12,7 @@ export function Wallet() {
   if (!address) {
     return (
       <div>
-        <button type="button" disabled={!connector} onClick={() => connector && connect({ connector })}>
+        <button type="button" className="btn white" disabled={!connector} onClick={() => connector && connect({ connector })}>
           Connect wallet
         </button>
         {error && <p className="failed">{error instanceof ProviderNotFoundError ? "No wallet found in this browser" : error.message.split("\n")[0]}</p>}
@@ -22,12 +22,12 @@ export function Wallet() {
   return (
     <div className="wallet">
       {chainId !== bscTestnet.id && (
-        <button type="button" onClick={() => switchChain({ chainId: bscTestnet.id })}>
+        <button type="button" className="btn white" onClick={() => switchChain({ chainId: bscTestnet.id })}>
           Switch to BSC testnet
         </button>
       )}
-      <button type="button" className="quiet" onClick={() => disconnect()}>
-        {shortAddress(address)} · Disconnect
+      <button type="button" className="btn dark" onClick={() => disconnect()}>
+        Disconnect {shortAddress(address)}
       </button>
     </div>
   );
