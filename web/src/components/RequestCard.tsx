@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useEncrypt } from "@zama-fhe/react-sdk";
 import { useAccount, useReadContracts } from "wagmi";
 import { motion } from "motion/react";
@@ -14,6 +14,15 @@ import { useSealedFlag } from "../lib/useSealedFlag";
 import { Sealed } from "./Sealed";
 import { Status } from "./Status";
 import { TestMakerDesk } from "./TestMakerDesk";
+
+function Term({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt>{name}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
 
 /** A request without a sale has no winner, so the index is read only after "Sold" opens as yes. */
 function Winner({ filled, bestIndex, makers }: { filled: Hex; bestIndex: Hex; makers: readonly Address[] }) {
@@ -92,52 +101,37 @@ export function RequestCard({ deployment, id }: { deployment: Deployment; id: bi
       </p>
       <dl>
         {(isTaker || isMaker) && (
-          <>
-            <dt>Block size</dt>
-            <dd>
-              <Sealed handle={size} />
-            </dd>
-          </>
+          <Term name="Block size">
+            <Sealed handle={size} />
+          </Term>
         )}
         {isTaker && (
-          <>
-            <dt>Your minimum</dt>
-            <dd>
-              <Sealed handle={floor} />
-            </dd>
-          </>
+          <Term name="Your minimum">
+            <Sealed handle={floor} />
+          </Term>
         )}
         {isTaker && settled && (
           <>
-            <dt>Sold</dt>
-            <dd>
+            <Term name="Sold">
               <Sealed handle={filled} format={(value) => (value ? "Yes" : "No, block returned")} />
-            </dd>
-            <dt>Sale price</dt>
-            <dd>
-              <Sealed handle={best} />
-            </dd>
-            <dt>Winning buyer</dt>
-            <dd>
+            </Term>
+            <Term name="Sale price">
+              <Sealed handle={best} wins />
+            </Term>
+            <Term name="Winning buyer">
               <Winner filled={filled} bestIndex={bestIndex} makers={makers} />
-            </dd>
+            </Term>
           </>
         )}
         {quoted && (
-          <>
-            <dt>Your bid</dt>
-            <dd>
-              <Sealed handle={reads.data?.[3].result} />
-            </dd>
-          </>
+          <Term name="Your bid">
+            <Sealed handle={reads.data?.[3].result} />
+          </Term>
         )}
         {quoted && settled && (
-          <>
-            <dt>Did you win</dt>
-            <dd>
-              <Sealed handle={reads.data?.[4].result} format={(value) => (value ? "You won" : "No, refunded")} />
-            </dd>
-          </>
+          <Term name="Did you win">
+            <Sealed handle={reads.data?.[4].result} format={(value) => (value ? "You won" : "No, refunded")} wins />
+          </Term>
         )}
       </dl>
       {isMaker && !quoted && open && (
@@ -146,13 +140,13 @@ export function RequestCard({ deployment, id }: { deployment: Deployment; id: bi
             Your total bid ({deployment.quote.symbol}), hidden
             <input required inputMode="decimal" value={total} onChange={(event) => setTotal(event.target.value)} />
           </label>
-          <button type="submit" disabled={action.busy}>
+          <button type="submit" className="btn white" disabled={action.busy}>
             Lock in my bid
           </button>
         </form>
       )}
       {!open && !settled && (
-        <button type="button" onClick={settle} disabled={action.busy}>
+        <button type="button" className="btn white" onClick={settle} disabled={action.busy}>
           Pick the winner
         </button>
       )}

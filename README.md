@@ -32,7 +32,7 @@
 
 A token block is one large sale, such as 500 BNB at once. Asking for a price on it tells people you are about to sell it. On a public chain the size, every quote and the fill are visible too, so others can trade ahead of you. Here the seller invites up to four buyers (makers, in the contract), and the block size, the floor, the quotes and the winner stay encrypted with Zama FHE. The contract picks the highest quote and settles on encrypted balances.
 
-![The BlindRFQ page: four locked bid boxes, the seller's locked minimum and a balance that stands for the contract](docs/screenshot-desktop.png)
+![The BlindRFQ page: an order ticket beside four steel bid boxes, once as the seller sees them with the best bid open and once as BNB Chain sees them, all locked](docs/screenshot-desktop.png)
 
 ## Try it
 

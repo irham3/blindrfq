@@ -73,7 +73,7 @@ export function NewRequest({ deployment, makers, onMakers }: Props) {
           Lowest total you accept ({deployment.quote.symbol}), hidden
           <input required inputMode="decimal" value={floor} onChange={(event) => setFloor(event.target.value)} />
         </label>
-        <label className="wide">
+        <label className="full">
           Invited buyers, up to four addresses
           <textarea required rows={3} value={makers} onChange={(event) => onMakers(event.target.value)} />
         </label>
@@ -81,7 +81,7 @@ export function NewRequest({ deployment, makers, onMakers }: Props) {
           Minutes until bidding closes
           <input required type="number" min="2" max="1440" value={minutes} onChange={(event) => setMinutes(event.target.value)} />
         </label>
-        <button type="submit" disabled={action.busy}>
+        <button type="submit" className="btn white" disabled={action.busy}>
           Lock and open for bids
         </button>
         <Status action={action} />

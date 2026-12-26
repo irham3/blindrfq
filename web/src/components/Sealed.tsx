@@ -15,12 +15,14 @@ interface Props {
   handle: Hex | undefined;
   /** How to print the clear value. Defaults to a token amount. */
   format?: (value: bigint | boolean) => string;
+  /** Marks the winning bid in vermilion. A zero or a "no" stays plain. */
+  wins?: boolean;
 }
 
 /**
  * An encrypted value, shown as a locked strip until the connected wallet opens it.
  */
-export function Sealed({ handle, format }: Props) {
+export function Sealed({ handle, format, wins = false }: Props) {
   const [open, setOpen] = useState(false);
   const bar = useRef<HTMLSpanElement>(null);
   const contracts = deployment ? [deployment.desk] : [];
@@ -47,7 +49,7 @@ export function Sealed({ handle, format }: Props) {
   if (clear !== undefined && typeof clear !== "string") {
     const value = typeof clear === "boolean" ? clear : BigInt(clear);
     return (
-      <span ref={bar} className="clear">
+      <span ref={bar} className={wins && value ? "clear hit" : "clear"}>
         {format ? format(value) : fromUnits(BigInt(value))}
       </span>
     );
