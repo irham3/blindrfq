@@ -32,6 +32,7 @@ const prerender: Plugin = {
     if (path !== "/index.html") return page;
     const server = await createServer({
       configFile: false,
+      mode: "production", // reads the contract addresses in .env.production
       plugins: [react()],
       appType: "custom",
       logLevel: "error",
