@@ -5,7 +5,7 @@ Built on <picture><source media="(prefers-color-scheme: dark)" srcset="../web/pu
 | Requirement or judging line | Where it is met | State |
 |---|---|---|
 | Codebase | This repository | Done |
-| App website | https://blindrfq.vercel.app | Done |
+| App website | https://blindrfq.pages.dev | Done |
 | Live web demo | The example on the page works without a wallet | Done. Trading needs a wallet with a little tBNB |
 | BSC testnet deployment | [`0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B`](https://testnet.bscscan.com/address/0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B), source verified on Sourcify. [Addresses and hashes](../README.md#addresses) | Done |
 | 3-minute video | | Made, not uploaded yet |
