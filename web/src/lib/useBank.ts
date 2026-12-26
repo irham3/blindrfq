@@ -7,7 +7,7 @@ interface Setup extends Pick<BankOptions, "onFrame"> {
 }
 
 /** Loads the 3D boxes once their canvas is near the screen. "off" means this browser cannot draw them. */
-export function useBank(setup: () => Setup, paused: boolean) {
+export function useBank(setup: () => Setup) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const bank = useRef<Bank>(null);
   const [state, setState] = useState<"loading" | "live" | "off">("loading");
@@ -46,8 +46,8 @@ export function useBank(setup: () => Setup, paused: boolean) {
   }, []);
 
   useEffect(() => {
-    if (state === "live") bank.current?.pause(paused || prefersStill());
-  }, [paused, state]);
+    if (state === "live") bank.current?.pause(prefersStill());
+  }, [state]);
 
   return { canvas, bank, state };
 }

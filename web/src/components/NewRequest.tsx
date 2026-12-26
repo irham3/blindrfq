@@ -7,6 +7,8 @@ import type { Deployment } from "../lib/deployment";
 import { toUnits } from "../lib/amount";
 import { useAction } from "../lib/useAction";
 import { useSend } from "../lib/useSend";
+import type { NextStep } from "../lib/useNextStep";
+import { NextStepBar } from "./NextStepBar";
 import { Status } from "./Status";
 
 const MAX_MAKERS = 4;
@@ -23,12 +25,14 @@ interface Props {
   deployment: Deployment;
   makers: string;
   onMakers: (makers: string) => void;
+  /** What the wallet still lacks. The form can be filled in before that is fixed. */
+  next: NextStep | undefined;
 }
 
-export function NewRequest({ deployment, makers, onMakers }: Props) {
+export function NewRequest({ deployment, makers, onMakers, next }: Props) {
   const { address } = useAccount();
-  const [size, setSize] = useState("");
-  const [floor, setFloor] = useState("");
+  const [size, setSize] = useState("500");
+  const [floor, setFloor] = useState("298,000");
   const [minutes, setMinutes] = useState("10");
   const action = useAction();
   const send = useSend();
@@ -75,15 +79,19 @@ export function NewRequest({ deployment, makers, onMakers }: Props) {
         </label>
         <label className="full">
           Invited buyers, up to four addresses
-          <textarea required rows={3} value={makers} onChange={(event) => onMakers(event.target.value)} />
+          <textarea required rows={3} placeholder="0x" spellCheck={false} value={makers} onChange={(event) => onMakers(event.target.value)} />
         </label>
         <label>
           Minutes until bidding closes
           <input required type="number" min="2" max="1440" value={minutes} onChange={(event) => setMinutes(event.target.value)} />
         </label>
-        <button type="submit" className="btn white" disabled={action.busy}>
-          Lock and open for bids
-        </button>
+        {next ? (
+          <NextStepBar step={next} />
+        ) : (
+          <button type="submit" className="btn white" disabled={action.busy}>
+            Encrypt and open the lot
+          </button>
+        )}
         <Status action={action} />
       </form>
     </section>

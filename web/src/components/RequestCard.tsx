@@ -9,8 +9,10 @@ import { shortAddress, toUnits } from "../lib/amount";
 import { useAction } from "../lib/useAction";
 import { useSend } from "../lib/useSend";
 import { useNow } from "../lib/useNow";
+import { inviteLink, invitedLot } from "../lib/invite";
 import { testMakerAddresses } from "../lib/testMakers";
 import { useSealedFlag } from "../lib/useSealedFlag";
+import { CopyButton } from "./CopyButton";
 import { Sealed } from "./Sealed";
 import { Status } from "./Status";
 import { TestMakerDesk } from "./TestMakerDesk";
@@ -99,6 +101,10 @@ export function RequestCard({ deployment, id }: { deployment: Deployment; id: bi
       <p className="hint">
         Seller {isTaker ? "you" : shortAddress(taker)}. Invited: {makers.map((maker) => (maker === address ? "you" : shortAddress(maker))).join(", ")}
       </p>
+      {isTaker && open && <CopyButton text={inviteLink(id)} label="Copy invite link for buyers" />}
+      {address !== undefined && !isTaker && !isMaker && id === invitedLot() && (
+        <p className="failed">The seller did not invite this wallet. Send them your address and ask for a new lot</p>
+      )}
       <dl>
         {(isTaker || isMaker) && (
           <Term name="Block size">

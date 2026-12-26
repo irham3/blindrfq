@@ -1,4 +1,3 @@
-import { useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -8,7 +7,6 @@ import { DeskSection } from "./components/DeskSection";
 import { Drawers } from "./components/Drawers";
 import { Hero } from "./components/Hero";
 import { Limits } from "./components/Limits";
-import { BnbChainLogo, ZamaLogo } from "./components/Logos";
 import { Mark } from "./components/Mark";
 import { PublicRecord } from "./components/PublicRecord";
 import { SaleRun } from "./components/SaleRun";
@@ -17,15 +15,13 @@ import { SmoothScroll } from "./components/SmoothScroll";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const LINKS = [
-  { href: "#record", label: "A real sale" },
-  { href: "#run", label: "How it runs" },
+  { href: "#record", label: "Lot 1" },
+  { href: "#run", label: "Sealing" },
   { href: "#keys", label: "Who can read" },
-  { href: "#contract", label: "Contract" },
   { href: "#limits", label: "Limits" },
 ];
 
 export function Page() {
-  const [paused, setPaused] = useState(false);
   return (
     <MotionConfig reducedMotion="user">
       <SmoothScroll />
@@ -51,9 +47,9 @@ export function Page() {
         </div>
       </header>
       <main id="top">
-        <Hero paused={paused} onPause={setPaused} />
+        <Hero />
         <PublicRecord />
-        <SaleRun paused={paused} />
+        <SaleRun />
         <Drawers />
         <ContractCode />
         <Limits />
@@ -65,19 +61,7 @@ export function Page() {
             <Mark />
             BlindRFQ
           </a>
-          <p>
-            Built on
-            <a href="https://www.bnbchain.org">
-              <BnbChainLogo />
-            </a>
-          </p>
-          <p>
-            Uses
-            <a href="https://www.zama.org">
-              <ZamaLogo />
-            </a>
-          </p>
-          <p className="owners">The BNB Chain and Zama logos belong to their owners, who do not endorse this project</p>
+          <p className="owners">The BNB Chain and Zama logos belong to their owners, who do not endorse this project.</p>
         </div>
       </footer>
     </MotionConfig>

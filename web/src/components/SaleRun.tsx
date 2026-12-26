@@ -5,7 +5,7 @@ import { useGSAP } from "@gsap/react";
 import type { BidBox, Frame, Pose, View } from "../lib/bank";
 import { between, smooth } from "../lib/ease";
 import { MOTION_OK } from "../lib/motion";
-import { BIDS, HANDLES, PRICE, YOURS, money, plateCode } from "../lib/sale";
+import { BIDS, PRICE, YOURS, money, plateCode } from "../lib/sale";
 import { useBank } from "../lib/useBank";
 import { BnbSymbol } from "./Logos";
 
@@ -84,7 +84,7 @@ function dress(box: BidBox, buyer: number, progress: number) {
   const sent = between(progress, buyer * 0.05, 0.15 + buyer * 0.05);
   box.plate.write(plateAt(progress, buyer));
   // The amount turns into a code before the slip leaves the buyer's hand.
-  box.paper.write(sent < 0.3 ? money(BIDS[buyer] ?? 0) : (HANDLES[buyer] ?? ""), sent >= 0.3);
+  box.paper.write(sent < 0.3 ? money(BIDS[buyer] ?? 0) : plateCode(buyer), sent >= 0.3);
   box.dropped = buyer === 0 ? Math.max(sent, 0.002) : sent;
   box.wins = wins;
   box.open = wins ? Math.min(between(progress, 0.6, 0.69), 1 - between(progress, 0.8, 0.88)) : 0;
@@ -96,7 +96,7 @@ function dress(box: BidBox, buyer: number, progress: number) {
   box.lamp = box.lampWins ? 1.3 : progress > 0.88 ? 3 : compared ? 3.4 : 0;
 }
 
-export function SaleRun({ paused }: { paused: boolean }) {
+export function SaleRun() {
   const root = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -128,7 +128,7 @@ export function SaleRun({ paused }: { paused: boolean }) {
       boxes.forEach((box, buyer) => dress(box, buyer, progress.current));
     },
   });
-  const { canvas, bank, state } = useBank(() => ({ views: [view()] }), paused);
+  const { canvas, bank, state } = useBank(() => ({ views: [view()] }));
 
   useGSAP(
     () => {

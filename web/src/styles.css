@@ -155,7 +155,6 @@ canvas {
   z-index: 50;
   height: var(--nav);
   background: #0b0c0e;
-  border-bottom: 1px solid var(--line);
 }
 .nav .wrap {
   height: 100%;
@@ -208,7 +207,6 @@ canvas {
   border-radius: 9px;
   padding: 3px;
   isolation: isolate;
-  box-shadow: inset 0 0 0 1px var(--line);
 }
 .choice label {
   cursor: pointer;
@@ -255,7 +253,6 @@ canvas {
 }
 .choice.light {
   background: #cfd2d6;
-  box-shadow: none;
 }
 .choice.light span {
   color: #3d4147;
@@ -316,28 +313,15 @@ input[type="range"]::-moz-range-thumb {
   padding-top: var(--nav);
   min-height: min(100svh, 900px);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   overflow: clip;
   background: var(--g0);
-}
-.hero > canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.shade {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, #0b0c0e 8%, #0b0c0e00 46%), linear-gradient(90deg, #0b0c0ee0 6%, #0b0c0e00 48%),
-    linear-gradient(0deg, #0b0c0ed9 2%, #0b0c0e00 17%);
 }
 .hero-grid {
   position: relative;
   display: grid;
-  grid-template: auto 1fr/372px 1fr 1fr;
-  column-gap: 0;
+  grid-template: auto 1fr/372px minmax(0, 1fr);
+  column-gap: 20px;
   padding: clamp(26px, 5.4vh, 52px) 0 26px;
 }
 .pitch {
@@ -356,13 +340,11 @@ h1 {
 }
 .ticket {
   align-self: start;
-  background: linear-gradient(180deg, #1b1d20f7, #131417f7);
+  position: relative;
+  z-index: 1;
+  background: #1a1c1f;
   border-radius: 14px;
   padding: 14px;
-  box-shadow:
-    inset 0 1px #ffffff24,
-    inset 0 0 0 1px #ffffff14,
-    0 30px 60px -20px #000;
 }
 .ticket .choice {
   display: grid;
@@ -395,9 +377,17 @@ h1 {
   font-weight: 560;
   font-size: 18px;
 }
-.amount {
-  border-top: 1px solid var(--line);
-  padding-top: 8px;
+.ticket-note {
+  margin: 11px 6px 1px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--t2);
+}
+.ticket-note .zama {
+  display: inline-block;
+  height: 11px;
+  margin: 0 2px;
+  vertical-align: -1px;
 }
 .pick {
   position: relative;
@@ -431,7 +421,7 @@ h1 {
   background: #08090a;
   border-radius: 9px;
   padding: 13px 14px;
-  min-height: 112px;
+  min-height: 90px;
 }
 .result strong {
   display: block;
@@ -456,123 +446,114 @@ h1 {
   background: #8d9197;
   cursor: default;
 }
-.pane {
-  display: flex;
-  flex-direction: column;
-  min-height: 330px;
-  padding: 0 0 0 34px;
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+/* The photo of both cabinets. Its height follows the screen, so the hero stays on one. */
+.views {
+  justify-self: end;
+  align-self: start;
+  display: grid;
+  grid-template-columns: minmax(0, 940fr) minmax(0, 860fr);
+  width: min(100% + 40px, (100svh - 320px) * 1.82);
+  margin: 0 -20px -26px 0;
+}
+.view {
+  display: grid;
+  grid-template-rows: minmax(0, 4fr) minmax(0, 1fr);
+  justify-items: center;
   text-align: center;
 }
-.pane h2 {
-  font-size: 19px;
-  letter-spacing: -0.015em;
-  font-weight: 600;
+.view h2 {
+  position: relative;
+  grid-area: 1/1;
+  align-self: start;
   display: flex;
-  gap: 9px;
-  justify-content: center;
   align-items: center;
+  gap: 9px;
   min-height: 24px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
-.pane h2 svg {
+.view h2 svg,
+.view h2 img {
   width: 20px;
   height: 20px;
 }
-.pane.you {
-  padding-right: 74px;
+.picture {
+  position: relative;
+  grid-area: 1/1/3/2;
+  width: 100%;
 }
-.pane .spot {
-  flex: 1;
-  margin: 6px 0 10px;
+.picture > * {
+  position: absolute;
 }
-.pane p {
-  font-size: 15px;
+.picture > img,
+.picture > svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.picture > canvas {
+  visibility: hidden;
+}
+.view p {
+  position: relative;
+  grid-area: 2/1;
+  align-self: start;
+  max-width: 21em;
+  font-size: 14.5px;
   line-height: 1.4;
-  color: #d5d8db;
-  min-height: 42px;
+  color: #ced2d6;
   text-wrap: balance;
 }
-.pause {
-  position: absolute;
-  right: 16px;
-  top: calc(var(--nav) + 12px);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 7px;
-  background: #1d1f22d9;
-  color: var(--t2);
-  font-size: 13.5px;
-  cursor: pointer;
-}
-.pause:hover {
+.view p strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
   color: #fff;
 }
-.pause svg {
-  width: 14px;
-  height: 14px;
+.plate {
+  fill: #1b1c1e;
 }
-.flat {
-  display: none;
+.gone {
+  opacity: 0;
 }
-.no-3d .flat {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  height: 100%;
-  max-height: 290px;
-  padding: 10px;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #4b4e53, #1c1e21);
+.letter {
+  font: 700 25px "Mona Sans Variable", sans-serif;
 }
-.no-3d .pane,
-.no-3d .pane.you {
-  padding-right: 0;
+.engraved {
+  font: 560 15.6px var(--mono);
 }
-@media (scripting: none) {
-  .flat {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    height: 100%;
-    max-height: 290px;
-  }
-  .pause,
-  .run-sale {
-    display: none;
-  }
+.card {
+  fill: #190702;
 }
-.flat div {
-  border-radius: 4px;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 2px;
-  font: 560 13px var(--mono);
-  color: #fff;
-  background: url(./assets/brushed.svg), linear-gradient(170deg, #6a6e74, #3b3e43);
-  box-shadow:
-    inset 0 1px #ffffff5e,
-    0 4px 10px #0009;
-  transition: background 0.3s;
+.card.white {
+  fill: #17181a;
 }
-.flat b {
-  font: 680 22px "Mona Sans Variable";
+.card-title {
+  font: 600 13px "Mona Sans Variable", sans-serif;
 }
-.flat .up {
-  background: #dfe1e3;
-  color: #141518;
+.card-amount {
+  font: 700 35px "Mona Sans Variable", sans-serif;
+  letter-spacing: -0.03em;
 }
-.flat .up.hit {
-  background: var(--red);
+.bid-paper,
+.lamp {
+  opacity: 0;
 }
-.no-3d .run-sale,
-.no-3d .pause,
-.no-3d > canvas,
 .no-3d .run-screen > canvas {
   display: none;
+}
+@media (scripting: none) {
+  .ticket button,
+  .ticket-note {
+    display: none;
+  }
 }
 .no-3d .run-screen {
   background:
@@ -611,10 +592,7 @@ h1 {
   grid-template-columns: 1fr 372px;
   border-radius: 14px;
   overflow: clip;
-  background: #fafbfb;
-  box-shadow:
-    0 0 0 1px #0000001f,
-    0 30px 60px -34px #0007;
+  background: #f6f7f8;
 }
 .log-head > *,
 .entry > * {
@@ -634,8 +612,7 @@ h1 {
   height: 42px;
   font-size: 13.5px;
   color: var(--ink2);
-  background: #eceeef;
-  border-bottom: 1px solid #00000017;
+  background: none;
 }
 .entry {
   min-height: 39px;
@@ -707,9 +684,8 @@ h1 {
   font-weight: 600;
 }
 .inspect {
-  border-left: 1px solid #00000017;
-  padding: 22px;
-  background: linear-gradient(180deg, #dcdfe2, #eceef0);
+  padding: 24px;
+  background: #d3d6da;
   font-size: 14.5px;
 }
 .inspect h3 {
@@ -758,19 +734,17 @@ h1 {
 }
 .leak {
   margin-top: 20px;
-  background: var(--ink);
-  color: #f3f4f5;
-  border-radius: 9px;
-  padding: 15px 17px;
   line-height: 1.4;
-  min-height: 112px;
+  min-height: 86px;
   font-size: 14.5px;
+  color: #34383d;
 }
 .leak strong {
   display: block;
   font-size: 19px;
   letter-spacing: -0.018em;
   margin-bottom: 3px;
+  color: var(--ink);
 }
 
 /* Pinned run */
@@ -1304,44 +1278,30 @@ h1 {
   background: linear-gradient(180deg, #0b0c0e 420px, #141518 900px);
 }
 .desk-top {
-  position: relative;
-  min-height: min(480px, 80svh);
   display: grid;
+  grid-template-columns: 1fr minmax(0, 420px);
+  gap: 40px;
   align-items: center;
-  overflow: clip;
-}
-.desk-top img {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  height: 100%;
-  width: 66%;
-  object-fit: cover;
-  object-position: 50% 60%;
-  mask: linear-gradient(90deg, #0000, #000 38%), linear-gradient(0deg, #0000, #000 30%);
-  mask-composite: intersect;
-}
-.desk-top .wrap {
-  position: relative;
-  padding: 70px 0;
+  padding: clamp(40px, 7vh, 72px) 0 24px;
 }
 .desk-top h2 {
-  max-width: 9.5em;
-  font-size: clamp(34px, 5vw, 64px);
+  max-width: 10em;
 }
 .desk-top .sub {
-  max-width: 28em;
-  color: #ced2d6;
+  max-width: 32em;
 }
-.acts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+.desk-top .choice {
+  width: min(100%, 340px);
   margin-top: 26px;
+}
+.desk-top img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mask: linear-gradient(90deg, #0000, #000 22%);
 }
 footer {
   padding: 26px 0;
-  border-top: 1px solid var(--line);
 }
 footer .wrap {
   display: flex;
@@ -1384,10 +1344,7 @@ footer .owners {
     padding: 0 14px;
   }
   .hero-grid {
-    grid-template-columns: 330px 1fr 1fr;
-  }
-  .pane {
-    padding-left: 18px;
+    grid-template-columns: 330px minmax(0, 1fr);
   }
   .run-grid {
     grid-template-columns: 250px 1fr 290px;
@@ -1408,8 +1365,6 @@ footer .owners {
   }
   .inspect {
     order: -1;
-    border: 0;
-    border-bottom: 1px solid #00000017;
   }
   .detail {
     display: grid;
@@ -1470,7 +1425,8 @@ footer .owners {
   }
   .hero-grid {
     padding: 10px 0 8px;
-    grid-template-columns: 292px 1fr 1fr;
+    grid-template-columns: 292px minmax(0, 1fr);
+    column-gap: 10px;
   }
   .ticket {
     padding: 8px 10px 10px;
@@ -1485,8 +1441,14 @@ footer .owners {
   .ticket-row {
     min-height: 35px;
   }
-  .amount {
-    padding-top: 3px;
+  .views {
+    width: min(100% + 24px, (100svh - 110px) * 1.82);
+    margin-right: -12px;
+  }
+  .ticket-note {
+    margin-top: 5px;
+    font-size: 12px;
+    line-height: 1.25;
   }
   .pick select {
     height: 27px;
@@ -1503,8 +1465,8 @@ footer .owners {
   }
   .result {
     margin: 3px 0 7px;
-    padding: 7px 10px;
-    min-height: 70px;
+    padding: 6px 10px;
+    min-height: 58px;
   }
   .result strong {
     font-size: 17px;
@@ -1518,32 +1480,16 @@ footer .owners {
     height: 34px;
     font-size: 14px;
   }
-  .pane {
-    min-height: 0;
-    padding-left: 16px;
-  }
-  .pane.you {
-    padding-right: 50px;
-  }
-  .pane h2 {
-    font-size: 15px;
+  .view h2 {
+    font-size: 14.5px;
     min-height: 18px;
   }
-  .pane .spot {
-    margin: 5px 0;
+  .view p {
+    font-size: 12.5px;
+    line-height: 1.3;
   }
-  .pane p {
-    font-size: 13px;
-    min-height: 36px;
-  }
-  .pause {
-    top: auto;
-    bottom: 8px;
-    right: 10px;
-    height: 28px;
-  }
-  .pause span {
-    display: none;
+  .view p strong {
+    font-size: 14px;
   }
   .run-grid {
     grid-template-columns: 236px 1fr 236px;
@@ -1598,8 +1544,8 @@ footer .owners {
     min-height: 0;
   }
   .hero-grid {
-    grid-template: auto auto auto/1fr 1fr;
-    padding: 20px 0 18px;
+    grid-template: auto auto auto/minmax(0, 1fr);
+    padding: 20px 0 32px;
   }
   h1 br {
     display: none;
@@ -1625,51 +1571,39 @@ footer .owners {
     min-height: 42px;
   }
   .result {
-    min-height: 104px;
+    min-height: 92px;
     margin: 4px 0 10px;
   }
-  .pane,
-  .pane.you {
+  .views {
+    width: calc(100% + 36px);
+    margin: 22px -18px 0;
+  }
+  .view {
+    grid-template-rows: auto auto auto;
+  }
+  .picture {
+    grid-area: 2/1;
+    margin-block: -14px -26px;
+  }
+  .view p {
+    grid-area: 3/1;
+  }
+  .view h2 {
     min-height: 0;
-    padding: 20px 0 0;
-  }
-  .pane.you {
-    padding-right: 32px;
-  }
-  .pane.chain {
-    padding-left: 10px;
-  }
-  .pane .spot {
-    flex: none;
-    height: 150px;
-    margin: 4px 0;
-  }
-  .pane h2 {
     font-size: 15.5px;
-    align-items: start;
-    min-height: 38px;
     gap: 6px;
-    line-height: 1.2;
   }
-  .pane h2 svg {
+  .view h2 img {
     width: 17px;
     height: 17px;
   }
-  .pane p {
+  .view p {
+    padding: 0 12px;
     font-size: 14px;
-    min-height: 60px;
   }
-  .shade {
-    background: linear-gradient(0deg, #0b0c0ef0 2%, #0b0c0e00 14%);
-  }
-  .pause {
-    top: auto;
-    bottom: 12px;
-    right: 50%;
-    translate: 50%;
-  }
-  .hero-grid {
-    padding-bottom: 60px;
+  .view p strong {
+    font-size: 15.5px;
+    line-height: 1.25;
   }
   .log-head {
     display: none;
@@ -1678,7 +1612,6 @@ footer .owners {
     grid-template-columns: 1fr auto;
     gap: 0 12px;
     padding: 8px 14px;
-    border-bottom: 1px solid #0000000f;
   }
   .entry time {
     order: 2;
@@ -1846,19 +1779,8 @@ footer .owners {
     grid-template-columns: 1fr;
   }
   .desk-top {
-    align-items: end;
-    min-height: 640px;
-  }
-  .desk-top .wrap {
-    padding: 0 0 36px;
-  }
-  .desk-top img {
-    width: 100%;
-    height: 372px;
-    top: 0;
-    bottom: auto;
-    object-position: 42% 50%;
-    mask: linear-gradient(0deg, #0000 4%, #000 34%);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
   footer .owners {
     margin: 0;
@@ -1884,7 +1806,6 @@ footer .owners {
     align-self: start;
     margin-top: 28px;
   }
-  .pause,
   .run-sale {
     display: none;
   }
