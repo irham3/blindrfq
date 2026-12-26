@@ -14,7 +14,7 @@
 
 | | |
 |---|---|
-| Live page | https://blindrfq.vercel.app |
+| Live page | https://blindrfq.pages.dev |
 | Demo video | Made, not uploaded yet |
 | BSC testnet contract | [`0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B`](https://testnet.bscscan.com/address/0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B) |
 | For judges | [Requirements and where each is met](docs/submission.md), [threat model](THREAT-MODEL.md) |
@@ -36,7 +36,7 @@ A token block is one large sale, such as 500 BNB at once. Asking for a price on 
 
 ## Try it
 
-Open https://blindrfq.vercel.app. Set a bid as buyer B, lock it in and pick the winner. Then switch between outsiders, the seller and buyer B to see what each can read. It needs no wallet, and that example runs only in your browser.
+Open https://blindrfq.pages.dev. Set a bid as buyer B, lock it in and pick the winner. Then switch between outsiders, the seller and buyer B to see what each can read. It needs no wallet, and that example runs only in your browser.
 
 To send a real sale, connect a wallet on BSC testnet with a little tBNB. One wallet is enough: "Create test buyers" makes two throwaway buyers in your browser, and they send their own sealed bids.
 
