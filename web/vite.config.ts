@@ -28,22 +28,30 @@ const contentSecurityPolicy: Plugin = {
 const prerender: Plugin = {
   name: "prerender",
   apply: "build",
-  async transformIndexHtml(page, { path }) {
-    if (path !== "/index.html") return page;
-    const server = await createServer({
-      configFile: false,
-      mode: "production", // reads the contract addresses in .env.production
-      plugins: [react()],
-      appType: "custom",
-      logLevel: "error",
-      server: { middlewareMode: true, ws: false, hmr: false },
-    });
-    try {
-      const { html } = await server.ssrLoadModule("/src/prerender.tsx");
-      return page.replace('<div id="root"></div>', () => `<div id="root">${html()}</div>`);
-    } finally {
-      await server.close();
-    }
+  transformIndexHtml: {
+    order: "post", // the built file names exist only now
+    async handler(page, { path, bundle }) {
+      if (path !== "/index.html") return page;
+      const server = await createServer({
+        configFile: false,
+        mode: "production", // reads the contract addresses in .env.production
+        plugins: [react()],
+        appType: "custom",
+        logLevel: "error",
+        server: { middlewareMode: true, ws: false, hmr: false },
+      });
+      try {
+        const { html } = await server.ssrLoadModule("/src/prerender.tsx");
+        let text: string = html();
+        for (const file of Object.values(bundle ?? {})) {
+          if (file.type !== "asset") continue;
+          for (const source of file.originalFileNames) text = text.replaceAll(`/${source}`, `/${file.fileName}`);
+        }
+        return page.replace('<div id="root"></div>', () => `<div id="root">${text}</div>`);
+      } finally {
+        await server.close();
+      }
+    },
   },
 };
 
