@@ -16,7 +16,7 @@
 
 ## Use it
 
-Open **https://blindrfq.pages.dev**. There is nothing to install.
+Open **https://blindrfq.pages.dev**. There is nothing to install. The [film](https://youtu.be/2cz_PSwzHDM) shows a sale in 2 minutes 11 seconds.
 
 - **Without a wallet:** choose "I'm bidding", set a total and press "Seal my bid". Your browser encrypts it with Zama, which takes 20 to 30 seconds, and you see the code a contract would store. Nothing is sent to the contract.
 - **With a wallet:** choose "Open the app". One button walks you through the wallet, the network, test BNB and test tokens, then you sell a block or bid on one. No second wallet is needed, because the app can create two test buyers.
