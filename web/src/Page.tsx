@@ -62,9 +62,8 @@ export function Page() {
             <h2 id="notice-title">What stays public</h2>
             <p>Who sells, who was invited, which tokens, and when bidding closed.</p>
             <p>
-              Every deposit and withdrawal amount. In our own test run the seller sold for 301,200 and withdrew 300,000
-              right after. That number gives the price away. Withdraw later, in round amounts that don't match the
-              sale.
+              Every deposit and withdrawal amount. If you sell for 301,200 and withdraw 300,000 right after, that number
+              gives the price away. Withdraw later, in round amounts that don't match the sale.
             </p>
             <p>
               BlindRFQ is a prototype with test tokens and no audit.
@@ -95,6 +94,11 @@ export function Page() {
         <a className="plain" href="https://github.com/irham3/blindrfq">
           Read the code on GitHub
         </a>
+        {deployment && (
+          <a className="plain" href={`https://testnet.bscscan.com/address/${deployment.desk}`}>
+            See the contract on BSC testnet
+          </a>
+        )}
         <p className="marks">The BNB Chain and Zama logos belong to their owners, who do not endorse this project.</p>
       </footer>
     </MotionConfig>

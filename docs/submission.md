@@ -6,13 +6,13 @@ Built on <picture><source media="(prefers-color-scheme: dark)" srcset="../web/pu
 |---|---|---|
 | Codebase | This repository | Done |
 | App website | https://blindrfq.vercel.app | Done |
-| Live web demo | The example on the page works without a wallet | Partly: the example works, trading needs the deployment |
-| BSC testnet deployment | One command, `scripts/deploy-testnet.sh`, rehearsed on a fork of BSC testnet | Not done: the deployer wallet has no tBNB |
+| Live web demo | The example on the page works without a wallet | Done. Trading needs a wallet with a little tBNB |
+| BSC testnet deployment | [`0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B`](https://testnet.bscscan.com/address/0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B), source verified on Sourcify. [Addresses and hashes](../README.md#addresses) | Done |
 | 3-minute video | | Made, not uploaded yet |
 | X thread or article | | Drafted, not posted yet |
 | Partner technology | Zama FHE compares the bids and settles in [`BlindRFQ.sol`](../contracts/src/BlindRFQ.sol). Compute cost in the [README](../README.md#compute-cost) | Done |
 | Use case | [README: the problem](../README.md#the-problem) | Done |
 | Confidentiality design | [README: who can read what](../README.md#who-can-read-what), [threat model](../THREAT-MODEL.md) | Done |
-| Functionality | Contract tests in `contracts/test/`, and a full sale on a local chain with `scripts/local-flow.sh` | Partly: with real encrypted inputs and compute limits on a fork, never on BSC testnet itself. Settling four quotes uses 15.5% of the compute cap. Decryption has only run against the test stack |
+| Functionality | Contract tests in `contracts/test/`, and [one full sale on BSC testnet](testnet-run.json), from deposit to payout. [Settlement](https://testnet.bscscan.com/tx/0xe4e2e1fe2123c13bbe3998411cbabb38ca0759929f7c46b7e7c4af40e4163004) | Done. Settling four quotes uses 15.5% of the compute cap |
 | UX | The page explains the sale without a wallet, and one wallet can play every side with test buyers | Partly: deposit, request, quotes and settlement pass in the production build on a fork. Unsealing and withdrawals wait for testnet |
 | Mainnet readiness | [Path to mainnet](../README.md#path-to-mainnet), [threat model](../THREAT-MODEL.md#not-handled) | Partly: tests and a written path, no audit |

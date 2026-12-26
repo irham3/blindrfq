@@ -6,7 +6,7 @@ import { bscTestnet } from "@zama-fhe/sdk/chains";
 import { web } from "@zama-fhe/sdk/web";
 
 /** The public node the deployment script also uses. */
-export const rpcUrl = "https://bsc-testnet-rpc.publicnode.com";
+export const rpcUrl = "https://bsc-testnet.bnbchain.org";
 
 export const wagmiConfig = createWagmiConfig({
   chains: [bscTestnetViem],

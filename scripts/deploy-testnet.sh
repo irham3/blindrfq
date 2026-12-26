@@ -9,7 +9,7 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 readonly MIN_GAS=25000000 # deploy, four funded makers and one full sale, with about half as much again to spare
-upstream="${BSC_TESTNET_RPC_URL:-https://bsc-testnet-rpc.publicnode.com}"
+upstream="${BSC_TESTNET_RPC_URL:-https://bsc-testnet.bnbchain.org}"
 
 if [[ "${1:-}" == "--rehearse" ]]; then
   export REHEARSAL=1 RPC_URL="http://127.0.0.1:${PORT:-8548}"

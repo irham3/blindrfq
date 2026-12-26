@@ -16,7 +16,7 @@
 |---|---|
 | Live page | https://blindrfq.vercel.app |
 | Demo video | Made, not uploaded yet |
-| BSC testnet contracts | Not deployed yet |
+| BSC testnet contract | [`0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B`](https://testnet.bscscan.com/address/0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B) |
 | For judges | [Requirements and where each is met](docs/submission.md), [threat model](THREAT-MODEL.md) |
 
 <table align="center">
@@ -38,7 +38,7 @@ A token block is one large sale, such as 500 BNB at once. Asking for a price on 
 
 Open https://blindrfq.vercel.app. Set a bid as buyer B, lock it in and pick the winner. Then switch between outsiders, the seller and buyer B to see what each can read. It needs no wallet, and that example runs only in your browser.
 
-Once the contracts are on testnet, one wallet is enough to try the desk: "Create test buyers" makes two throwaway buyers in your browser, and they send their own sealed bids.
+To send a real sale, connect a wallet on BSC testnet with a little tBNB. One wallet is enough: "Create test buyers" makes two throwaway buyers in your browser, and they send their own sealed bids.
 
 ## How it works
 
@@ -107,11 +107,11 @@ flowchart LR
 
 | Part | State |
 |---|---|
-| Contract logic and encrypted settlement | Real code, tested against Zama's Foundry mock and on a fork of BSC testnet with Zama's own contracts |
+| Contract logic and encrypted settlement | Real code, tested against Zama's Foundry mock and run on BSC testnet with Zama's own contracts |
 | Browser encryption | Real: the Zama SDK encrypts through the BSC testnet relayer |
 | Example request on the web page | Simulated in the browser with made-up figures |
 | Tokens | Mock test tokens |
-| BSC testnet deployment | Not done yet, so the desk itself cannot be used |
+| BSC testnet deployment | Live since 26 December 2026. One full sale ran from deposit to payout, see [Addresses](#addresses) |
 | Security audit | None |
 
 ## Compute cost
@@ -169,9 +169,25 @@ It deploys the contracts, verifies the source on Sourcify, writes the addresses 
 
 ## Addresses
 
-No contracts are deployed yet.
+BSC testnet, chain ID 97. The source is verified on Sourcify.
 
-No transaction hashes yet for the same reason.
+| Contract | Address | Source |
+|---|---|---|
+| BlindRFQ | [`0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B`](https://testnet.bscscan.com/address/0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B) | [Verified](https://repo.sourcify.dev/97/0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B) |
+| tBNBx test token | [`0x43aa4436E44787440D016e1ba70c0FA39098a32b`](https://testnet.bscscan.com/address/0x43aa4436E44787440D016e1ba70c0FA39098a32b) | [Verified](https://repo.sourcify.dev/97/0x43aa4436E44787440D016e1ba70c0FA39098a32b) |
+| tUSD test token | [`0x1e61210b6bD3FaA575b5D92b3d27f6F4e8a4c214`](https://testnet.bscscan.com/address/0x1e61210b6bD3FaA575b5D92b3d27f6F4e8a4c214) | [Verified](https://repo.sourcify.dev/97/0x1e61210b6bD3FaA575b5D92b3d27f6F4e8a4c214) |
+
+One full sale on 26 December 2026, played by `web/scripts/sale.ts` with five test keys and Zama's relayer and key service:
+
+| Step | Transaction | Gas |
+|---|---|---|
+| Open the request | [`0x0e0f77…f4a8e6`](https://testnet.bscscan.com/tx/0x0e0f7780e54f41bd5b082ff4d3d8bb6cd7352aa7aa554d5ea3f7fdd011f4a8e6) | 1,015,185 |
+| Send a quote (one of four) | [`0xe169df…4ed02b`](https://testnet.bscscan.com/tx/0xe169df2b306d8fff0af933894ac043e7552435a16950b445a820c011204ed02b) | 621,462 |
+| Settle | [`0xe4e2e1…163004`](https://testnet.bscscan.com/tx/0xe4e2e1fe2123c13bbe3998411cbabb38ca0759929f7c46b7e7c4af40e4163004) | 2,040,423 |
+| Request a withdrawal | [`0xbec26e…bade2c`](https://testnet.bscscan.com/tx/0xbec26e6b140c744253dbd1a617abd52dec4c295be89bf4cebe89cf49c2bade2c) | 349,566 |
+| Pay out the withdrawal | [`0xaa25c5…720b16`](https://testnet.bscscan.com/tx/0xaa25c58d5ecd4afc8f2a7f89b4e75f097a74bf1b2fdb8726153b7d7539720b16) | 442,218 |
+
+The seller then decrypted the price and the winner, each maker decrypted only its own result, and a losing maker who asked for the price was refused. A maker who sent a copy of another maker's sealed quote was refused before the transaction was sent. All 27 transactions are in [`docs/testnet-run.json`](docs/testnet-run.json).
 
 ## Security
 
