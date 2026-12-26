@@ -8,7 +8,7 @@
 import { writeFileSync } from "node:fs";
 import { node } from "@zama-fhe/sdk/node";
 import {
-  concat, createPublicClient, getAddress, http, isHex, keccak256, parseEther, parseEventLogs, parseUnits, toHex, type Hex,
+  concat, createPublicClient, getAddress, http, isHex, keccak256, parseEventLogs, parseUnits, toHex, type Hex,
 } from "viem";
 import { bscTestnet } from "viem/chains";
 import { blindRFQAbi } from "../src/abi/BlindRFQ.ts";
@@ -30,8 +30,11 @@ function env(name: string): string {
 }
 
 const rehearsal = process.env.REHEARSAL === "1";
-// A fork suggests ten times the fee of the real testnet.
-const MAKER_GAS = parseEther(rehearsal ? "0.01" : "0.001");
+const gasPrice = BigInt(env("GAS_PRICE"));
+/** A maker spends about 0.95 million gas on its deposit and quote. */
+const MAKER_GAS = 2_000_000n * gasPrice;
+// A fork fetches each storage slot from the public node on first use, so settling alone can take over ten seconds.
+const timeout = rehearsal ? 120_000 : undefined;
 const rpcUrl = env("RPC_URL");
 const key = env("DEPLOYER_PRIVATE_KEY");
 if (!isHex(key)) throw new Error("DEPLOYER_PRIVATE_KEY must start with 0x");
@@ -39,7 +42,7 @@ const desk = getAddress(env("DESK"));
 const base = getAddress(env("BASE"));
 const quoteToken = getAddress(env("QUOTE"));
 
-const chain = createPublicClient({ chain: bscTestnet, transport: http(rpcUrl, { retryCount: 5 }) });
+const chain = createPublicClient({ chain: bscTestnet, transport: http(rpcUrl, { retryCount: 5, timeout }) });
 const evidence: { step: string; hash: Hex; gas: string }[] = [];
 const party = (privateKey: Hex) =>
   createParty({
@@ -47,6 +50,8 @@ const party = (privateKey: Hex) =>
     desk,
     rpcUrl,
     relayer: node(),
+    gasPrice,
+    timeout,
     onMined: (step, { transactionHash, gasUsed }) => evidence.push({ step, hash: transactionHash, gas: gasUsed.toString() }),
   });
 

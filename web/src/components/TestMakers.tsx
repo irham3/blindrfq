@@ -8,7 +8,8 @@ import { TEST_MAKER_FUNDS, createTestMakers, testMaker, testMakerAddresses } fro
 import { useAction } from "../lib/useAction";
 import { Status } from "./Status";
 
-const GAS = parseEther("0.001");
+// One deposit and one bid spend about 0.0001 tBNB.
+const GAS = parseEther("0.0003");
 
 /** Lets one person try the whole desk: two buyers whose keys live in this browser. */
 export function TestMakers({ deployment, onInvite }: { deployment: Deployment; onInvite: (makers: Address[]) => void }) {
@@ -26,7 +27,7 @@ export function TestMakers({ deployment, onInvite }: { deployment: Deployment; o
       for (const [index, address] of addresses.entries()) {
         const name = `test buyer ${index + 1}`;
         if ((await client.getBalance({ address })) < GAS / 2n) {
-          step(`Sending 0.001 tBNB for gas to ${name}`);
+          step(`Sending 0.0003 tBNB for gas to ${name}`);
           const hash = await sendTransaction({ to: address, value: GAS, chainId: bscTestnet.id });
           await client.waitForTransactionReceipt({ hash });
         }
@@ -42,7 +43,7 @@ export function TestMakers({ deployment, onInvite }: { deployment: Deployment; o
     <section aria-labelledby="test-makers-title">
       <h2 id="test-makers-title">No second wallet?</h2>
       <p className="hint">
-        Create two test buyers in this browser. Your wallet sends each one 0.001 tBNB for gas, and they bid with
+        Create two test buyers in this browser. Your wallet sends each one 0.0003 tBNB for gas, and they bid with
         their own throwaway keys and test {deployment.quote.symbol}. Never send them anything of value.
       </p>
       {makers.length > 0 && <p className="hint">Test buyers: {makers.map(shortAddress).join(", ")}</p>}

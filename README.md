@@ -146,7 +146,7 @@ scripts/local-flow.sh
 
 It uses Zama's cleartext test stack, so it checks the contract's logic and access rules. It does not check the encryption or Zama's compute limits.
 
-To deploy to BSC testnet, copy `.env.example` to `.env`, add a throwaway testnet key holding about 0.02 tBNB, then run:
+To deploy to BSC testnet, copy `.env.example` to `.env`, add a throwaway testnet key holding about 0.0025 tBNB, then run:
 
 ```sh
 scripts/deploy-testnet.sh

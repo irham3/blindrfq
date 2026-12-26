@@ -14,14 +14,19 @@ interface Options {
   rpcUrl: string;
   relayer: RelayerConfig;
   onMined?: (step: string, receipt: TransactionReceipt) => void;
+  /** Price per gas for every transaction. The node's suggestion when left out. */
+  gasPrice?: bigint;
+  /** How long to wait for one RPC answer, in milliseconds. */
+  timeout?: number;
 }
 
 /** Someone trading with a key held in code: a test maker in the browser, or any party in `scripts/sale.ts`. */
-export function createParty({ privateKey, desk, rpcUrl, relayer, onMined }: Options) {
+export function createParty({ privateKey, desk, rpcUrl, relayer, onMined, gasPrice, timeout }: Options) {
   const account = privateKeyToAccount(privateKey);
-  const transport = http(rpcUrl, { retryCount: 5 });
+  const transport = http(rpcUrl, { retryCount: 5, timeout });
   const chain = createPublicClient({ chain: bscTestnet, transport });
   const wallet = createWalletClient({ account, chain: bscTestnet, transport });
+  const fees = gasPrice === undefined ? {} : { maxFeePerGas: gasPrice, maxPriorityFeePerGas: gasPrice };
   const zama = { ...zamaBscTestnet, network: rpcUrl };
   const sdk = new ZamaSDK(
     createConfig({
@@ -43,11 +48,11 @@ export function createParty({ privateKey, desk, rpcUrl, relayer, onMined }: Opti
   async function send(address: Address, abi: Abi, functionName: string, args: unknown[]) {
     const call = { account, address, abi, functionName, args };
     const gas = withMargin(await chain.estimateContractGas(call));
-    return mined(functionName, await wallet.writeContract({ ...call, gas }));
+    return mined(functionName, await wallet.writeContract({ ...call, ...fees, gas }));
   }
 
   async function pay(to: Address, value: bigint) {
-    return mined("fund", await wallet.sendTransaction({ to, value }));
+    return mined("fund", await wallet.sendTransaction({ to, value, ...fees }));
   }
 
   async function encrypt(amounts: bigint[]) {
