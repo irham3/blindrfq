@@ -4,6 +4,7 @@ import { bscTestnet } from "viem/chains";
 import { blindRFQAbi } from "../abi/BlindRFQ";
 import { toUnits } from "./amount";
 import type { Deployment } from "./deployment";
+import { explain } from "./explain";
 import type { Role } from "./sale";
 import type { ActionState } from "./useAction";
 import { useDeposit } from "./useDeposit";
@@ -51,11 +52,11 @@ export function useNextStep(deployment: Deployment, role: Role | undefined, acti
     return { missing: "This browser has no wallet. MetaMask is free. Install it and reload.", label: "Get MetaMask", go: "https://metamask.io/download/" };
   }
   if (!address) {
-    const refused = connect.error?.message.split("\n")[0];
+    const refused = connect.error ? explain(connect.error) : undefined;
     return { missing: refused ?? "Your wallet signs. Its keys never reach this page.", label: "Connect wallet", busy: connect.isPending, go: () => connect.connect({ connector }) };
   }
   if (chainId !== bscTestnet.id) {
-    const refused = network.error?.message.split("\n")[0];
+    const refused = network.error ? explain(network.error) : undefined;
     return {
       missing: refused ?? "Your wallet is on another network. This adds BSC testnet to it.",
       label: "Switch to BSC testnet",

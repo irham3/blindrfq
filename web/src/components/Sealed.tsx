@@ -6,6 +6,7 @@ import { LockKey } from "@phosphor-icons/react";
 import type { Hex } from "viem";
 import { deployment } from "../lib/deployment";
 import { fromUnits } from "../lib/amount";
+import { explain } from "../lib/explain";
 
 gsap.registerPlugin(useGSAP);
 
@@ -71,7 +72,7 @@ export function Sealed({ handle, format, wins = false }: Props) {
       <button type="button" className="link" onClick={unseal} disabled={pending}>
         {pending ? "Opening" : error ? "Retry" : "Read"}
       </button>
-      {error && <span className="failed">{error.message.split("\n")[0]}</span>}
+      {error && <span className="failed">{explain(error)}</span>}
     </span>
   );
 }

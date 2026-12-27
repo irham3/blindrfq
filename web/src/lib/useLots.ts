@@ -27,7 +27,9 @@ export function useLots({ desk, base, quote }: Deployment) {
     })),
     query: { refetchInterval: 15_000 },
   });
-  const lots = reads.data?.flatMap(({ result }, offset): Lot[] => {
+  // A dead connection comes back as one failed entry per lot, which must not read as an empty desk.
+  const unread = reads.data?.find(({ error }) => error)?.error;
+  const lots = unread ? undefined : reads.data?.flatMap(({ result }, offset): Lot[] => {
     if (!result) return [];
     const [seller, baseToken, quoteToken, deadline, settled, buyers] = result;
     // Anyone can open a request with any token pair. Showing one with other tokens under our
@@ -35,5 +37,6 @@ export function useLots({ desk, base, quote }: Deployment) {
     if (baseToken !== base.address || quoteToken !== quote.address) return [];
     return [{ id: BigInt(total - offset), seller, buyers, deadline: Number(deadline), settled }];
   });
-  return { lots: count.data === 0n ? [] : lots, error: count.error ?? reads.error };
+  const known = count.data === undefined ? undefined : total === 0 ? [] : lots;
+  return { lots: known, error: count.failureReason ?? unread ?? reads.failureReason };
 }

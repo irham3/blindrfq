@@ -25,7 +25,7 @@ Scope: `BlindRFQ.sol` and the web app, on BSC testnet with mock tokens. Nothing 
 | A withdrawal is finalized twice | Marked done before the transfer | `test_withdrawalFinalizesOnce` |
 | A token takes a fee on transfer | The deposit is refused | `test_feeOnTransferTokenRefused` |
 | 64-bit balances wrap | Deposits are capped per token | `test_depositCannotPushHoldingsPastUint64` |
-| Someone opens a request with other tokens to mislead a maker | The web app lists only its own pair | `web/src/components/RequestCard.tsx` |
+| Someone opens a request with other tokens to mislead a maker | The web app lists only its own pair | `web/src/lib/useLots.ts` |
 
 ## Not handled
 

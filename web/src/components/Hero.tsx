@@ -84,7 +84,7 @@ export function Hero() {
   const locked = BUYERS.map((_, buyer) => [!selling && buyer === YOURS ? "yours" : "locked"]);
   const codes = BUYERS.map((_, buyer) => {
     if (selling || buyer !== YOURS) return inRows(CODES[buyer] ?? "");
-    return sealed ? inRows(sealed) : ["no bid yet"];
+    return sealed ? inRows(sealed) : ["no bid"];
   });
 
   const { contextSafe } = useGSAP(

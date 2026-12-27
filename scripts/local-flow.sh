@@ -7,6 +7,11 @@ PORT="${PORT:-8547}"
 export ANVIL_RPC_URL="http://127.0.0.1:${PORT}"
 cd "$(dirname "$0")/../contracts"
 
+if cast chain-id --rpc-url "$ANVIL_RPC_URL" >/dev/null 2>&1 || nc -z 127.0.0.1 "$PORT" 2>/dev/null; then
+  echo "Port $PORT is in use. Pick another: PORT=8557 scripts/local-flow.sh" >&2
+  exit 1
+fi
+
 anvil --port "$PORT" --gas-limit 200000000 --silent &
 node_pid=$!
 trap 'kill "$node_pid"' EXIT
