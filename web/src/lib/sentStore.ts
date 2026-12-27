@@ -15,7 +15,8 @@ function changed() {
 
 const storageKey = (account: Address) => `blindrfq-sent-${account.toLowerCase()}`;
 
-const saved = (account: Address) => parseSent(load(storageKey(account)));
+/** Every transaction the chain has not decided yet, also those an action on this page still waits for. */
+export const saved = (account: Address) => parseSent(load(storageKey(account)));
 
 /** Called with the hash as soon as the wallet gives it, before waiting for anything. */
 export function remember(account: Address, sent: Sent): void {

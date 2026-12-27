@@ -19,6 +19,9 @@ export interface ActionState {
   run: (task: Task) => void;
 }
 
+/** What is running anywhere on the page. A form that was left and opened again looks idle, but its task goes on. */
+let running: string | undefined;
+
 const IDLE = { busy: false, waitingFor: undefined, message: "", failed: false };
 
 /** Runs one wallet or relayer flow at a time and refreshes chain reads when it ends. */
@@ -29,13 +32,22 @@ export function useAction(): ActionState {
   useEffect(() => subscribe(() => setState((now) => (now.failed ? IDLE : now))), []);
 
   function run(task: Task) {
-    const step: Step = (label, waitingFor) =>
-      setState({ busy: true, waitingFor, message: waitingFor ? `${label}. ${FOR[waitingFor]}` : label, failed: false });
+    if (running) {
+      setState({ ...IDLE, message: `Not started, because this is still running: ${running}`, failed: true });
+      return;
+    }
+    const step: Step = (label, waitingFor) => {
+      running = waitingFor ? `${label}. ${FOR[waitingFor]}` : label;
+      setState({ busy: true, waitingFor, message: running, failed: false });
+    };
     step("Checking");
     task(step)
       .then((message) => setState({ ...IDLE, message }))
       .catch((error: unknown) => setState({ ...IDLE, message: explain(error), failed: true }))
-      .finally(() => void refresh(queryClient));
+      .finally(() => {
+        running = undefined;
+        void refresh(queryClient);
+      });
   }
 
   return { ...state, run };

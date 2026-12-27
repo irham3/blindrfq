@@ -50,7 +50,7 @@ function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symb
       functionName: "finalizeWithdrawal",
       args: [id, proof.abiEncodedClearValues, proof.decryptionProof],
       },
-      { step, label: "Paying out, 2 of 2" },
+      { step, label: "Finishing the withdrawal, 2 of 2" },
     );
     await unfinished.refetch();
     if (proof.clearValues[approved] !== true) throw new Notice("Refused: your balance is lower than the amount. Nothing was taken from it");

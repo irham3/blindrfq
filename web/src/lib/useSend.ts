@@ -3,7 +3,7 @@ import type { Abi, Address, Hash } from "viem";
 import { bscTestnet } from "viem/chains";
 import { withMargin } from "./gas";
 import { Notice } from "./notice";
-import { forget, handOver, remember, undecided } from "./sentStore";
+import { forget, handOver, remember, saved } from "./sentStore";
 import type { Step } from "./useAction";
 
 interface Call {
@@ -33,7 +33,7 @@ export function useSend() {
   function ready() {
     if (!client || !account) throw new Notice("Connect a wallet first");
     if (chainId !== bscTestnet.id) throw new Notice("Switch your wallet to BSC testnet first");
-    if (undecided(account).length > 0) {
+    if (saved(account).length > 0) {
       throw new Notice("An earlier transaction is still being confirmed. Wait for it, so nothing is sent twice");
     }
     return { client, account };
@@ -45,13 +45,13 @@ export function useSend() {
     const hash = await ask();
     remember(account, { hash, label, more, at: Date.now() });
     step(label, "chain");
-    let cancelled = false;
+    let replaced = false;
     const receipt = await client
       .waitForTransactionReceipt({
         hash,
         timeout: PATIENCE,
         onReplaced: ({ reason }) => {
-          cancelled = reason === "cancelled";
+          replaced = reason !== "repriced";
         },
       })
       .catch((error: unknown) => {
@@ -59,7 +59,7 @@ export function useSend() {
         throw new Notice("Sent, but BSC testnet has not confirmed it yet. Do not send it again. This page keeps watching it", { cause: error });
       });
     forget(account, hash);
-    if (cancelled) throw new Notice("You cancelled it in your wallet, so it did not happen");
+    if (replaced) throw new Notice("It was cancelled or replaced in your wallet, so it did not happen");
     if (receipt.status !== "success") throw new Notice("The contract refused it after it was sent. Only the fee was spent");
     return receipt;
   }
@@ -68,10 +68,10 @@ export function useSend() {
     const { client, account } = ready();
     // The estimate is also a dry run, so a refusal is named before the wallet asks for a signature.
     const gas = withMargin(await client.estimateContractGas({ ...call, account }));
-    return follow(told, () => writeContract({ ...call, chainId: bscTestnet.id, gas }));
+    return follow(told, () => writeContract({ ...call, account, chainId: bscTestnet.id, gas }));
   }
 
-  const pay = (to: Address, value: bigint, told: Told) => follow(told, () => sendTransaction({ to, value, chainId: bscTestnet.id }));
+  const pay = (to: Address, value: bigint, told: Told) => follow(told, () => sendTransaction({ account, to, value, chainId: bscTestnet.id }));
 
   return { send, pay };
 }
