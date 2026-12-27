@@ -24,14 +24,14 @@ const contentSecurityPolicy: Plugin = {
   ],
 };
 
-/** Puts the page text into index.html, so it reads without JavaScript. The browser then takes over. */
+/** Puts the page text into the built HTML, so it reads without JavaScript. The browser then takes over. */
 const prerender: Plugin = {
   name: "prerender",
   apply: "build",
   transformIndexHtml: {
     order: "post", // the built file names exist only now
     async handler(page, { path, bundle }) {
-      if (path !== "/index.html") return page;
+      if (!page.includes('<div id="root"></div>')) return page;
       const server = await createServer({
         configFile: false,
         mode: "production", // reads the contract addresses in .env.production
@@ -41,8 +41,8 @@ const prerender: Plugin = {
         server: { middlewareMode: true, ws: false, hmr: false },
       });
       try {
-        const { html } = await server.ssrLoadModule("/src/prerender.tsx");
-        let text: string = html();
+        const { pages } = await server.ssrLoadModule("/src/prerender.tsx");
+        let text: string = pages[path]();
         for (const file of Object.values(bundle ?? {})) {
           if (file.type !== "asset") continue;
           for (const source of file.originalFileNames) text = text.replaceAll(`/${source}`, `/${file.fileName}`);
@@ -66,7 +66,7 @@ export default defineConfig({
   worker: { format: "es" },
   build: {
     assetsInlineLimit: 0, // the policy above does not allow data: fonts
-    rollupOptions: { input: ["index.html", "docs.html", "404.html"] },
+    rollupOptions: { input: ["index.html", "app.html", "docs.html", "404.html"] },
     // The Zama SDK ships its TFHE and KMS WebAssembly as single base64 modules of about 1.75 MB.
     // They load in a worker and cannot be split, so the limit sits just above them.
     chunkSizeWarningLimit: 1800,
