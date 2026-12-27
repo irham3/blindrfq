@@ -13,7 +13,7 @@ import { Status } from "./Status";
 
 function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symbol: string }) {
   const { address } = useAccount();
-  const [amount, setAmount] = useState("1000");
+  const [amount, setAmount] = useState("");
   const action = useAction();
   const send = useSend();
   const putIn = useDeposit(desk);
@@ -28,7 +28,7 @@ function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symb
 
   function deposit() {
     action.run(async (step) => {
-      await putIn(token, toUnits(amount), step);
+      return putIn(token, toUnits(amount), step);
     });
   }
 
@@ -48,6 +48,7 @@ function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symb
     });
     await unfinished.refetch();
     if (proof.clearValues[approved] !== true) throw new Error("Refused: your balance is lower than the amount");
+    return "Paid out to your wallet";
   }
 
   function withdraw() {
@@ -57,7 +58,7 @@ function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symb
       const receipt = await send({ address: desk, abi: blindRFQAbi, functionName: "requestWithdrawal", args: [token, units] });
       const [event] = parseEventLogs({ abi: blindRFQAbi, logs: receipt.logs, eventName: "WithdrawalRequested" });
       if (!event) throw new Error("Withdrawal event missing from the receipt");
-      await finalize(event.args.withdrawalId, step);
+      return finalize(event.args.withdrawalId, step);
     });
   }
 
@@ -67,7 +68,7 @@ function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symb
       <Sealed handle={balance.data} />
       <label>
         <span className="visually-hidden">{symbol} amount</span>
-        <input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} />
+        <input inputMode="decimal" placeholder="Amount" value={amount} onChange={(event) => setAmount(event.target.value)} />
       </label>
       <button type="button" className="btn white" onClick={deposit} disabled={action.busy}>
         Deposit

@@ -1,6 +1,6 @@
 import { web } from "@zama-fhe/sdk/web";
 import { generatePrivateKey } from "viem/accounts";
-import { rpcUrl } from "../config";
+import { backupRpcUrl, rpcUrl } from "../config";
 import { toUnits } from "./amount";
 import { deployment } from "./deployment";
 import { createParty } from "./party";
@@ -12,7 +12,7 @@ import { createParty } from "./party";
  */
 export async function sealBid(total: number): Promise<string> {
   if (!deployment) throw new Error("The desk has no address on this network");
-  const party = createParty({ privateKey: generatePrivateKey(), desk: deployment.desk, rpcUrl, relayer: web() });
+  const party = createParty({ privateKey: generatePrivateKey(), desk: deployment.desk, rpcUrl, backupRpcUrl, relayer: web() });
   const { encryptedValues } = await party.encrypt([toUnits(String(total))]);
   const [code] = encryptedValues;
   if (!code) throw new Error("Encryption returned no value");

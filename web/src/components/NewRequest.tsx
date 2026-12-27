@@ -62,19 +62,25 @@ export function NewRequest({ deployment, makers, onMakers, blocked, onOpened }: 
         ],
       });
       onOpened();
+      return "The lot is open";
     });
   }
 
   return (
     <section className="sheet" aria-labelledby="new-title">
       <h2 id="new-title">New lot</h2>
+      {!blocked && (
+        <p className="hint">
+          Your {deployment.base.symbol} is deposited and ready to sell. <a href="#balances">See your balance</a>
+        </p>
+      )}
       <form onSubmit={submit}>
         <label>
           Block size ({deployment.base.symbol}), hidden
           <input required inputMode="decimal" value={size} onChange={(event) => setSize(event.target.value)} />
         </label>
         <label>
-          Lowest total you accept ({deployment.quote.symbol}), hidden
+          Lowest total for the whole block ({deployment.quote.symbol}), hidden
           <input required inputMode="decimal" value={floor} onChange={(event) => setFloor(event.target.value)} />
         </label>
         <label className="full">
@@ -85,11 +91,11 @@ export function NewRequest({ deployment, makers, onMakers, blocked, onOpened }: 
           Minutes until bidding closes
           <input required type="number" min="2" max="1440" value={minutes} onChange={(event) => setMinutes(event.target.value)} />
         </label>
-        <button type="submit" className="btn white" disabled={blocked || action.busy}>
+        <button type="submit" className="btn white" disabled={blocked || action.busy || makers.trim() === ""}>
           Encrypt and open the lot
         </button>
         <p className="hint">
-          <a href="#balances">Your balance in the desk</a> must cover the block. If it does not, the lot opens with a size of 0 and cannot sell.
+          {makers.trim() === "" ? "Add at least one buyer first." : "The lot opens for these buyers only."} A block larger than your balance cannot sell.
         </p>
         <Status action={action} />
       </form>

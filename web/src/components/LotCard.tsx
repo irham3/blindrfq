@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useEncrypt } from "@zama-fhe/react-sdk";
 import { useAccount, useReadContracts } from "wagmi";
 import { motion } from "motion/react";
-import type { Address, Hex } from "viem";
+import type { Hex } from "viem";
 import { blindRFQAbi } from "../abi/BlindRFQ";
 import type { Deployment } from "../lib/deployment";
 import { shortAddress, toUnits } from "../lib/amount";
@@ -12,9 +12,9 @@ import { useNow } from "../lib/useNow";
 import { invitePath } from "../lib/routes";
 import { testMakerAddresses } from "../lib/testMakers";
 import type { Lot } from "../lib/useLots";
-import { useSealedFlag } from "../lib/useSealedFlag";
 import { Code } from "./Code";
 import { CopyButton } from "./CopyButton";
+import { SaleResult } from "./SaleResult";
 import { Sealed } from "./Sealed";
 import { Status } from "./Status";
 import { TestMakerDesk } from "./TestMakerDesk";
@@ -28,26 +28,23 @@ function Term({ name, children }: { name: string; children: ReactNode }) {
   );
 }
 
-/** A lot without a sale has no winner, so the index is read only after "Sold" opens as yes. */
-function Winner({ filled, bestIndex, makers }: { filled: Hex; bestIndex: Hex; makers: readonly Address[] }) {
-  const sold = useSealedFlag(filled);
-  if (sold === false) return <span className="muted">no sale</span>;
-  if (sold !== true) return <span className="muted">read Sold first</span>;
-  return <Sealed handle={bestIndex} format={(value) => shortAddress(makers[Number(value)] ?? "")} />;
-}
-
 interface AmountsProps {
-  handles: readonly [size: Hex, floor: Hex, best: Hex, bestIndex: Hex, filled: Hex];
-  buyers: readonly Address[];
+  handles: readonly [size: Hex, floor: Hex, best: Hex, ...rest: Hex[]];
   settled: boolean;
   isSeller: boolean;
   isBuyer: boolean;
   anyBid: boolean;
 }
 
+/** 95 seconds reads as 1:35, and a long wait as hours. */
+function countdown(seconds: number): string {
+  if (seconds >= 3600) return `${Math.floor(seconds / 3600)} h ${Math.floor((seconds % 3600) / 60)} min`;
+  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+}
+
 /** The encrypted amounts: codes to an outsider, a "Read" button to whoever may open them. */
-function Amounts({ handles, buyers, settled, isSeller, isBuyer, anyBid }: AmountsProps) {
-  const [size, floor, best, bestIndex, filled] = handles;
+function Amounts({ handles, settled, isSeller, isBuyer, anyBid }: AmountsProps) {
+  const [size, floor, best] = handles;
   if (!isSeller && !isBuyer) {
     return (
       <>
@@ -74,19 +71,6 @@ function Amounts({ handles, buyers, settled, isSeller, isBuyer, anyBid }: Amount
         <Term name="Your minimum">
           <Sealed handle={floor} />
         </Term>
-      )}
-      {isSeller && settled && (
-        <>
-          <Term name="Sold">
-            <Sealed handle={filled} format={(value) => (value ? "Yes" : "No, block returned")} />
-          </Term>
-          <Term name="Sale price">
-            <Sealed handle={best} wins />
-          </Term>
-          <Term name="Winning buyer">
-            <Winner filled={filled} bestIndex={bestIndex} makers={buyers} />
-          </Term>
-        </>
       )}
     </>
   );
@@ -123,7 +107,7 @@ export function LotCard({ deployment, lot }: { deployment: Deployment; lot: Lot 
   const quoted = address !== undefined && sent.data?.[buyers.indexOf(address)]?.result === true;
   const bids = sent.data?.filter(({ result }) => result === true).length;
   const open = !settled && now < deadline;
-  const phase = settled ? "Settled" : open ? `Closes in ${Math.ceil((deadline - now) / 60)} min` : "Bidding closed";
+  const phase = settled ? "Settled" : open ? `Closes in ${countdown(deadline - now)}` : "Bidding closed";
 
   function quote(event: FormEvent) {
     event.preventDefault();
@@ -139,6 +123,7 @@ export function LotCard({ deployment, lot }: { deployment: Deployment; lot: Lot 
       if (!sealedTotal) throw new Error("Encryption returned no value");
       step("Submitting");
       await send({ ...desk, functionName: "submitQuote", args: [id, sealedTotal, sealed.inputProof] });
+      return "Your bid is locked in. Come back when bidding closes.";
     });
   }
 
@@ -146,6 +131,7 @@ export function LotCard({ deployment, lot }: { deployment: Deployment; lot: Lot 
     action.run(async (step) => {
       step("Comparing the locked bids");
       await send({ ...desk, functionName: "settle", args: [id] });
+      return isSeller ? "The sale is closed" : "The sale is closed. The buyers and the seller can read their results.";
     });
   }
 
@@ -156,13 +142,14 @@ export function LotCard({ deployment, lot }: { deployment: Deployment; lot: Lot 
         <span className="muted">{phase}</span>
       </header>
       <p className="hint">
-        Seller {isSeller ? "you" : shortAddress(seller)}. Invited: {buyers.map((buyer) => (buyer === address ? "you" : shortAddress(buyer))).join(", ")}
+        Seller {isSeller ? "you" : shortAddress(seller)}. Invited: {buyers.map((buyer) => (buyer === address ? "you" : shortAddress(buyer))).join(", ")}.
+        {!open && ` Bidding closed ${new Date(deadline * 1000).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}.`}
       </p>
       {isSeller && open && <CopyButton text={location.origin + invitePath(id)} label="Copy invite link for buyers" />}
       <dl>
         <Term name="Bids sent">{bids === undefined ? "" : `${bids} of ${buyers.length}`}</Term>
         {handles && (
-          <Amounts handles={handles} buyers={buyers} settled={settled} isSeller={isSeller} isBuyer={isBuyer} anyBid={Boolean(bids)} />
+          <Amounts handles={handles} settled={settled} isSeller={isSeller} isBuyer={isBuyer} anyBid={Boolean(bids)} />
         )}
         {quoted && (
           <Term name="Your bid">
@@ -178,17 +165,29 @@ export function LotCard({ deployment, lot }: { deployment: Deployment; lot: Lot 
       {isBuyer && sent.data && !quoted && open && (
         <form onSubmit={quote} className="inline">
           <label>
-            Your total bid ({deployment.quote.symbol}), hidden
+            Your bid for the whole block ({deployment.quote.symbol}), hidden
             <input required inputMode="decimal" value={total} onChange={(event) => setTotal(event.target.value)} />
           </label>
           <button type="submit" className="btn white" disabled={action.busy}>
             Lock in my bid
           </button>
           <p className="hint">
-            A bid above <a href="#balances">your balance in the desk</a> counts as zero.
+            A bid above <a href="#balances">your balance</a> counts as zero.
           </p>
         </form>
       )}
+      {isSeller && settled && handles && (
+        <SaleResult
+          desk={deployment.desk}
+          filled={handles[4]}
+          best={handles[2]}
+          bestIndex={handles[3]}
+          buyers={buyers}
+          testMakers={testMakerAddresses(deployment.desk)}
+          symbol={deployment.quote.symbol}
+        />
+      )}
+      {isSeller && open && <p className="hint">When the time is up, press "Pick the winner" here. You can close this page until then.</p>}
       {address && !open && !settled && (
         <button type="button" className="btn white" onClick={settle} disabled={action.busy}>
           Pick the winner

@@ -8,6 +8,9 @@ import { testMaker } from "../lib/testMakers";
 import { useAction } from "../lib/useAction";
 import { Status } from "./Status";
 
+/** Around the example minimum of 298,000, so the second one wins. */
+const EXAMPLES = ["299,000", "301,500"];
+
 interface Props {
   deployment: Deployment;
   id: bigint;
@@ -18,7 +21,7 @@ interface Props {
 
 /** Quotes and results of the test makers this browser holds, shown inside the request they were invited to. */
 export function TestMakerDesk({ deployment, id, makers, open, settled }: Props) {
-  const [totals, setTotals] = useState(() => makers.map(() => ""));
+  const [totals, setTotals] = useState(() => makers.map((_, index) => EXAMPLES[index] ?? ""));
   const [results, setResults] = useState<string[]>([]);
   const action = useAction();
   const client = usePublicClient();
@@ -40,6 +43,7 @@ export function TestMakerDesk({ deployment, id, makers, open, settled }: Props) 
         step(`${name} sends it`);
         await maker.send(deployment.desk, blindRFQAbi, "submitQuote", [id, sealed.encryptedValues[0], sealed.inputProof]);
       }
+      return "";
     });
   }
 
@@ -55,17 +59,19 @@ export function TestMakerDesk({ deployment, id, makers, open, settled }: Props) 
         lines.push(`${name}: ${result === true ? "won the block" : "did not win, refunded"}`);
       }
       setResults(lines);
+      return "";
     });
   }
 
   if (open && waiting.length > 0) {
     return (
       <form onSubmit={quote} className="inline">
+        <p className="hint">You play the test buyers, so type their bids. A real buyer does this on their own screen, and you never see it.</p>
         {waiting.map((maker) => {
           const index = makers.indexOf(maker);
           return (
             <label key={maker}>
-              Test buyer {index + 1}, total ({deployment.quote.symbol})
+              Bid of test buyer {index + 1} ({deployment.quote.symbol}, whole block)
               <input
                 required
                 inputMode="decimal"
@@ -76,7 +82,7 @@ export function TestMakerDesk({ deployment, id, makers, open, settled }: Props) 
           );
         })}
         <button type="submit" className="btn white" disabled={action.busy}>
-          Lock in their bids
+          {waiting.length > 1 ? "Lock in their bids" : "Lock in this bid"}
         </button>
         <Status action={action} />
       </form>
