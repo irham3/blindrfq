@@ -13,6 +13,8 @@ upstream="${BSC_TESTNET_RPC_URL:-https://bsc-testnet.bnbchain.org}"
 
 if [[ "${1:-}" == "--rehearse" ]]; then
   export REHEARSAL=1 RPC_URL="http://127.0.0.1:${PORT:-8548}"
+  # BNB Chain's own node drops state after about a minute, before a rehearsal ends. This one keeps it far longer.
+  upstream="${BSC_TESTNET_RPC_URL:-https://bsc-testnet-rpc.publicnode.com}"
   work="$(mktemp -d)"
   anvil --port "${PORT:-8548}" --fork-url "$upstream" --chain-id 97 --base-fee 0 --silent &
   node_pid=$!
