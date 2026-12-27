@@ -34,8 +34,9 @@ export function AppFrame({ nav, account, children }: Props) {
             <a href="/">How it works</a>
             <a href="/docs">Docs</a>
             <a href="https://github.com/irham3/blindrfq">Source on GitHub</a>
+            <a href="https://github.com/irham3/blindrfq/blob/main/SECURITY.md">Security</a>
           </nav>
-          <p className="owners">An unaudited prototype on a test network. The tokens have no value.</p>
+          <p className="owners">Runs on BSC testnet with free test tokens. The contract source is verified.</p>
         </div>
       </footer>
     </>

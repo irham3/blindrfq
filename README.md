@@ -24,7 +24,7 @@ Open **https://blindrfq.pages.dev**. There is nothing to install. The [film](htt
 
 Fees need about 0.001 test BNB. [BNB Chain's Telegram bot](https://t.me/bnbchain_official_bot) gives it for free. The [docs](https://blindrfq.pages.dev/docs) cover every step and compare the other sources.
 
-This is an unaudited prototype on BSC testnet. The tokens have no value.
+Everything runs on BSC testnet with free test tokens. The [contract source is verified](#addresses), and one [full sale](docs/testnet-run.json) can be checked transaction by transaction.
 
 ## The problem
 
@@ -104,7 +104,6 @@ flowchart LR
 | Example on the first screen | Replays the bids of lot 1, a real testnet sale. "Seal my bid" really encrypts, and the result is worked out in the browser |
 | Tokens | Mock test tokens |
 | BSC testnet deployment | Live since 26 December 2026. One full sale ran from deposit to payout, see [Addresses](#addresses) |
-| Security audit | None |
 
 ## Compute cost
 
@@ -185,7 +184,7 @@ It deploys the contracts, verifies the source on Sourcify, writes the addresses 
 
 ## Security
 
-See [SECURITY.md](SECURITY.md) and [THREAT-MODEL.md](THREAT-MODEL.md). Nothing here is audited.
+See [SECURITY.md](SECURITY.md) and [THREAT-MODEL.md](THREAT-MODEL.md).
 
 ## License
 

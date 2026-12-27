@@ -104,7 +104,7 @@ export function Limits() {
           </div>
         </div>
         <p className="plain">
-          A prototype with test tokens, not audited. <a href="/docs#limits">All limits</a>
+          Everything runs on BSC testnet, BNB Chain's practice network, with free test tokens. <a href="/docs#limits">All limits</a>
         </p>
       </div>
     </section>

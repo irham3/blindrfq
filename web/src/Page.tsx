@@ -61,6 +61,7 @@ export function Page() {
             <a href="/app">App</a>
             <a href="/docs">Docs</a>
             <a href="https://github.com/irham3/blindrfq">Source on GitHub</a>
+            <a href="https://github.com/irham3/blindrfq/blob/main/SECURITY.md">Security</a>
           </nav>
           <p className="owners">The BNB Chain and Zama logos belong to their owners, who do not endorse this project.</p>
         </div>
