@@ -8,8 +8,8 @@ Built on <picture><source media="(prefers-color-scheme: dark)" srcset="../web/pu
 | App website | https://blindrfq.pages.dev explains it, https://blindrfq.pages.dev/app is the app | Done |
 | Live web demo | Without a wallet, a visitor can encrypt a bid on the first screen and read every lot at [/app](https://blindrfq.pages.dev/app). [Docs](https://blindrfq.pages.dev/docs) | Done. Trading needs a wallet with a little tBNB |
 | BSC testnet deployment | [`0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B`](https://testnet.bscscan.com/address/0xDbdC1C6e71aDA4f8bBC01811A08Fc9382594558B), source verified on Sourcify. [Addresses and hashes](../README.md#addresses) | Done |
-| 3-minute video | https://youtu.be/2cz_PSwzHDM | Done, 2:11 |
-| X thread or article | | Drafted, not posted yet |
+| 3-minute video | https://youtu.be/nhd61rzBrPc | Done, 2:14 |
+| X thread or article | https://x.com/irhamtria/status/2137082585570505194 | Done |
 | Partner technology | Zama FHE compares the bids and settles in [`BlindRFQ.sol`](../contracts/src/BlindRFQ.sol). Compute cost in the [README](../README.md#compute-cost) | Done |
 | Use case | [README: the problem](../README.md#the-problem) | Done |
 | Confidentiality design | [README: who can read what](../README.md#who-can-read-what), [threat model](../THREAT-MODEL.md) | Done |
