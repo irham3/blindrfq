@@ -123,12 +123,10 @@ function useWithdrawalReader(desk: Address) {
 
 export function Balances({ deployment }: { deployment: Deployment }) {
   return (
-    <section aria-labelledby="balances-title">
-      <h2 id="balances-title">Your balances in the desk</h2>
-      <p className="hint">Deposit and withdrawal amounts are public. Bids and sales in between are not.</p>
+    <div className="sheet balances">
       {[deployment.base, deployment.quote].map((token) => (
         <TokenRow key={token.address} desk={deployment.desk} token={token.address} symbol={token.symbol} />
       ))}
-    </section>
+    </div>
   );
 }

@@ -25,13 +25,16 @@ export interface NextStep {
   more?: { label: string; href: string };
 }
 
-/** The one thing between this visitor and a real trade, or nothing when the wallet is ready. */
-export function useNextStep(deployment: Deployment, role: Role, action: ActionState): NextStep | undefined {
-  const { address, chainId } = useAccount();
+/**
+ * The one thing between this visitor and a real trade, or nothing when the wallet is ready.
+ * Test tokens are only asked for when the visitor has a role that spends them.
+ */
+export function useNextStep(deployment: Deployment, role: Role | undefined, action: ActionState): NextStep | undefined {
+  const { address, chainId, isReconnecting } = useAccount();
   const connect = useConnect();
   const network = useSwitchChain();
   const deposit = useDeposit(deployment.desk);
-  const token = role === "seller" ? { ...deployment.base, amount: "500" } : { ...deployment.quote, amount: "400000" };
+  const token = role === "buyer" ? { ...deployment.quote, amount: "400000" } : { ...deployment.base, amount: "500" };
   const gas = useBalance({ address, chainId: bscTestnet.id, query: { refetchInterval: 5000 } });
   const held = useReadContract({
     address: deployment.desk,
@@ -39,9 +42,10 @@ export function useNextStep(deployment: Deployment, role: Role, action: ActionSt
     functionName: "balanceOf",
     args: address ? [address, token.address] : undefined,
     chainId: bscTestnet.id,
-    query: { enabled: Boolean(address) },
+    query: { enabled: Boolean(address && role) },
   });
 
+  if (isReconnecting && !address) return { missing: "Looking for the wallet you used last time.", label: "Connect wallet", busy: true, go: () => {} };
   const [connector] = connect.connectors;
   if (!("ethereum" in window) || !connector) {
     return { missing: "This browser has no wallet. MetaMask is free. Install it and reload.", label: "Get MetaMask", go: "https://metamask.io/download/" };
@@ -68,7 +72,7 @@ export function useNextStep(deployment: Deployment, role: Role, action: ActionSt
       copy: `I would like to get tBNB to my wallet ${address}`,
     };
   }
-  if (held.data === NOTHING) {
+  if (role && held.data === NOTHING) {
     const amount = `${Number(token.amount).toLocaleString("en-US")} ${token.symbol}`;
     return {
       missing: action.message || `The desk holds none of your ${token.symbol}. Mint some here, with no real value. Three confirmations.`,

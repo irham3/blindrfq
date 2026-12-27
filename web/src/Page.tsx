@@ -3,7 +3,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { MotionConfig } from "motion/react";
 import { ContractCode } from "./components/ContractCode";
-import { DeskSection } from "./components/DeskSection";
 import { Drawers } from "./components/Drawers";
 import { Hero } from "./components/Hero";
 import { Limits } from "./components/Limits";
@@ -25,8 +24,8 @@ export function Page() {
   return (
     <MotionConfig reducedMotion="user">
       <SmoothScroll />
-      <a className="skip" href="#desk">
-        Skip to the app
+      <a className="skip" href="#top">
+        Skip to the content
       </a>
       <header className="nav">
         <div className="wrap">
@@ -41,7 +40,7 @@ export function Page() {
               </a>
             ))}
           </nav>
-          <a className="btn white" href="#desk">
+          <a className="btn white" href="/app">
             Open the app
           </a>
         </div>
@@ -53,7 +52,6 @@ export function Page() {
         <Drawers />
         <ContractCode />
         <Limits />
-        <DeskSection />
       </main>
       <footer>
         <div className="wrap">
@@ -62,6 +60,7 @@ export function Page() {
             BlindRFQ
           </a>
           <nav aria-label="Project">
+            <a href="/app">App</a>
             <a href="/docs">Docs</a>
             <a href="https://github.com/irham3/blindrfq">Source on GitHub</a>
           </nav>

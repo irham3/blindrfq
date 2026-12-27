@@ -40,7 +40,7 @@ export function TestMakers({ deployment, onInvite }: { deployment: Deployment; o
   }
 
   return (
-    <section aria-labelledby="test-makers-title">
+    <section className="sheet" aria-labelledby="test-makers-title">
       <h2 id="test-makers-title">No second wallet?</h2>
       <p className="hint">
         Create two test buyers in this browser. Your wallet sends each one 0.0003 tBNB for gas, and they bid with
@@ -53,11 +53,11 @@ export function TestMakers({ deployment, onInvite }: { deployment: Deployment; o
         </button>
         {makers.length > 0 && !action.busy && (
           <button type="button" className="btn dark" onClick={() => onInvite(makers)}>
-            Invite them below
+            Invite them
           </button>
         )}
       </div>
-      {ready && <p className="hint">Both are funded and on the invitation list below.</p>}
+      {ready && <p className="hint">Both are funded and on the invitation list.</p>}
       <Status action={action} />
     </section>
   );

@@ -7,8 +7,6 @@ import type { Deployment } from "../lib/deployment";
 import { toUnits } from "../lib/amount";
 import { useAction } from "../lib/useAction";
 import { useSend } from "../lib/useSend";
-import type { NextStep } from "../lib/useNextStep";
-import { NextStepBar } from "./NextStepBar";
 import { Status } from "./Status";
 
 const MAX_MAKERS = 4;
@@ -25,11 +23,12 @@ interface Props {
   deployment: Deployment;
   makers: string;
   onMakers: (makers: string) => void;
-  /** What the wallet still lacks. The form can be filled in before that is fixed. */
-  next: NextStep | undefined;
+  /** The wallet still lacks something. The form can be filled in before that is fixed. */
+  blocked: boolean;
+  onOpened: () => void;
 }
 
-export function NewRequest({ deployment, makers, onMakers, next }: Props) {
+export function NewRequest({ deployment, makers, onMakers, blocked, onOpened }: Props) {
   const { address } = useAccount();
   const [size, setSize] = useState("500");
   const [floor, setFloor] = useState("298,000");
@@ -61,13 +60,13 @@ export function NewRequest({ deployment, makers, onMakers, next }: Props) {
           sealed.inputProof,
         ],
       });
+      onOpened();
     });
   }
 
   return (
-    <section aria-labelledby="new-title">
-      <h2 id="new-title">Sell a block</h2>
-      <p className="hint">Only you and the buyers you invite can read the size. Only you can read your minimum.</p>
+    <section className="sheet" aria-labelledby="new-title">
+      <h2 id="new-title">New lot</h2>
       <form onSubmit={submit}>
         <label>
           Block size ({deployment.base.symbol}), hidden
@@ -85,13 +84,9 @@ export function NewRequest({ deployment, makers, onMakers, next }: Props) {
           Minutes until bidding closes
           <input required type="number" min="2" max="1440" value={minutes} onChange={(event) => setMinutes(event.target.value)} />
         </label>
-        {next ? (
-          <NextStepBar step={next} />
-        ) : (
-          <button type="submit" className="btn white" disabled={action.busy}>
-            Encrypt and open the lot
-          </button>
-        )}
+        <button type="submit" className="btn white" disabled={blocked || action.busy}>
+          Encrypt and open the lot
+        </button>
         <Status action={action} />
       </form>
     </section>

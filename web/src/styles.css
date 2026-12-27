@@ -1185,33 +1185,6 @@ h1 {
   color: #3a3e43;
 }
 
-/* End */
-.desk {
-  background: var(--g0);
-}
-.desk-top {
-  display: grid;
-  grid-template-columns: 1fr minmax(0, 420px);
-  gap: 40px;
-  align-items: center;
-  padding: clamp(40px, 7vh, 72px) 0 24px;
-}
-.desk-top h2 {
-  max-width: 10em;
-}
-.desk-top .sub {
-  max-width: 32em;
-}
-.desk-top .choice {
-  width: min(100%, 340px);
-  margin-top: 26px;
-}
-.desk-top img {
-  display: block;
-  width: 100%;
-  height: auto;
-  mask: linear-gradient(90deg, #0000, #000 22%);
-}
 footer {
   padding: 26px 0;
 }
@@ -1655,10 +1628,6 @@ footer .owners {
   }
   .facts {
     grid-template-columns: 1fr;
-  }
-  .desk-top {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
   }
   footer .owners {
     margin: 0;
