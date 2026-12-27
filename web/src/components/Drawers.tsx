@@ -55,15 +55,15 @@ const DRAWERS: readonly Drawer[] = [
 ];
 
 function summary(reader: Reader, moment: Moment): string {
-  if (reader === "outsider") return "Block explorers, bots and rival traders hold no key, so every drawer stays closed.";
+  if (reader === "outsider") return "No key, so every drawer stays closed.";
   if (moment === "open")
     return reader === "seller"
-      ? "While bidding is open, the seller reads only the terms of the sale."
-      : "An invited buyer reads the block size and their own bid.";
-  if (reader === "seller") return "The seller reads the price and the winner, and can never open a losing bid.";
+      ? "The seller reads only their own terms."
+      : "A buyer reads the size and their own bid.";
+  if (reader === "seller") return "The seller reads the price and the winner, never a losing bid.";
   return reader === "winner"
-    ? "Buyer B learns that the bid won. The seller's lowest price stays closed."
-    : "A losing buyer learns only that they lost, and gets the money back.";
+    ? "Buyer B learns that the bid won."
+    : "A losing buyer learns only that they lost.";
 }
 
 export function Drawers() {
@@ -75,7 +75,7 @@ export function Drawers() {
   return (
     <section className="keys" id="keys" aria-labelledby="keys-title">
       <div className="wrap">
-        <h2 id="keys-title">Each key opens different drawers</h2>
+        <h2 id="keys-title">Everyone reads only their own part</h2>
         <p className="sub" role="status">
           <Say>{summary(reader, moment)}</Say>
         </p>

@@ -143,10 +143,6 @@ export function Hero() {
   function submit(event: FormEvent) {
     event.preventDefault();
     stop();
-    if (selling) {
-      play();
-      return;
-    }
     const asked = turn.current;
     setSealed(undefined);
     setPhase("sealing");
@@ -186,12 +182,21 @@ export function Hero() {
             without showing the price
           </h1>
           <p>
-            Buyers send sealed bids. A contract on BNB Chain picks the highest one without reading any of them
-            <span className="more">, so the price and the losing bids stay off the public record</span>.
+            Buyers send sealed bids. A contract on BNB Chain picks the highest one without reading any of them.
           </p>
+          <div className="start">
+            <a className="btn white" href="/app#sell">
+              Sell a block
+            </a>
+            <a className="btn dark" href="/app#bid">
+              Bid on a block
+            </a>
+            <span>Free test tokens on BSC testnet</span>
+          </div>
         </div>
 
         <form className="ticket" aria-label="Example sale" onSubmit={submit}>
+          <h2>Try an example</h2>
           <Choice label="Your side of the sale" options={SIDES} value={terms.role} onChange={(role) => change({ role })} />
           <div className="ticket-row">
             <label htmlFor="block-size">Block for sale</label>
@@ -243,15 +248,17 @@ export function Hero() {
               <Say>{told.why}</Say>
             </p>
           </div>
-          <button className={selling ? "btn white wide run-sale" : "btn white wide"} type="submit" disabled={busy}>
-            {selling ? (busy ? "Running" : "Run this sale") : busy ? "Sealing" : phase === "failed" ? "Try again" : "Seal my bid"}
-          </button>
+          {!selling && !done && (
+            <button className="btn dark wide" type="submit" disabled={busy}>
+              {busy ? "Sealing" : phase === "failed" ? "Try again" : "Seal my bid"}
+            </button>
+          )}
           <p className="ticket-note">
             {selling ? (
-              "Replays the bids of lot 1, a real testnet sale."
+              "With the bids of a real testnet sale"
             ) : (
               <>
-                Encrypted here with <ZamaLogo />, no wallet needed. Nothing is sent to the contract.
+                Encrypted here with <ZamaLogo />, not sent
               </>
             )}
           </p>

@@ -10,6 +10,10 @@ test("old app and invite links lead to /app", () => {
   assert.equal(moved("/?lot=3"), "/app?lot=3#bid");
 });
 
+test("the contract section moved to the docs", () => {
+  assert.equal(moved("/#contract"), "/docs#contract");
+});
+
 test("other front page links stay, and a bad lot number is never passed on", () => {
   assert.equal(moved("/"), undefined);
   assert.equal(moved("/#record"), undefined);

@@ -2,7 +2,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { MotionConfig } from "motion/react";
-import { ContractCode } from "./components/ContractCode";
 import { Drawers } from "./components/Drawers";
 import { Hero } from "./components/Hero";
 import { Limits } from "./components/Limits";
@@ -14,7 +13,7 @@ import { SmoothScroll } from "./components/SmoothScroll";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const LINKS = [
-  { href: "#record", label: "Lot 1" },
+  { href: "#record", label: "A real sale" },
   { href: "#keys", label: "Who can read" },
   { href: "#limits", label: "Limits" },
   { href: "/docs", label: "Docs" },
@@ -50,7 +49,6 @@ export function Page() {
         <PublicRecord />
         <SaleRun />
         <Drawers />
-        <ContractCode />
         <Limits />
       </main>
       <footer>
