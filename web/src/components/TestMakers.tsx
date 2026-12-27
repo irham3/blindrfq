@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { usePublicClient, useSendTransaction } from "wagmi";
+import { usePublicClient } from "wagmi";
 import { parseEther, type Address } from "viem";
-import { bscTestnet } from "viem/chains";
 import type { Deployment } from "../lib/deployment";
 import { shortAddress } from "../lib/amount";
 import { TEST_MAKER_FUNDS, createTestMakers, testMaker, testMakerAddresses } from "../lib/testMakers";
+import { explain } from "../lib/explain";
+import { Notice } from "../lib/notice";
 import { useAction } from "../lib/useAction";
+import { useSend } from "../lib/useSend";
 import { Status } from "./Status";
 
 // One deposit and one bid spend about 0.0001 tBNB.
@@ -16,22 +18,24 @@ export function TestMakers({ deployment, invited, onInvite }: { deployment: Depl
   const [makers, setMakers] = useState(() => testMakerAddresses(deployment.desk));
   const action = useAction();
   const client = usePublicClient();
-  const { mutateAsync: sendTransaction } = useSendTransaction();
+  const { pay } = useSend();
 
   function prepare() {
     action.run(async (step) => {
-      if (!client) throw new Error("No RPC client for this chain");
+      if (!client) throw new Notice("Connect a wallet first");
       const addresses = createTestMakers(deployment.desk);
       setMakers(addresses);
       for (const [index, address] of addresses.entries()) {
         const name = `test buyer ${index + 1}`;
         if ((await client.getBalance({ address })) < GAS / 2n) {
-          step(`Sending 0.0003 tBNB for gas to ${name}`);
-          const hash = await sendTransaction({ to: address, value: GAS, chainId: bscTestnet.id });
-          await client.waitForTransactionReceipt({ hash });
+          await pay(address, GAS, { step, label: `Sending 0.0003 tBNB for fees to ${name}`, more: true });
         }
         step(`Depositing test ${deployment.quote.symbol} for ${name}`);
-        await testMaker(deployment.desk, address).deposit(deployment.quote.address, TEST_MAKER_FUNDS);
+        try {
+          await testMaker(deployment.desk, address).deposit(deployment.quote.address, TEST_MAKER_FUNDS);
+        } catch (error) {
+          throw new Notice(`The deposit of ${name} stopped. ${explain(error)}`, { cause: error });
+        }
       }
       onInvite(addresses);
       return "Both have money and are on your invitation list. Now open the lot.";

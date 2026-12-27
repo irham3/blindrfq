@@ -5,7 +5,8 @@ import { parseEventLogs, type Address } from "viem";
 import { blindRFQAbi } from "../abi/BlindRFQ";
 import type { Deployment } from "../lib/deployment";
 import { toUnits } from "../lib/amount";
-import { useAction } from "../lib/useAction";
+import { Notice, within } from "../lib/notice";
+import { useAction, type Step } from "../lib/useAction";
 import { useDeposit } from "../lib/useDeposit";
 import { useSend } from "../lib/useSend";
 import { Sealed } from "./Sealed";
@@ -15,7 +16,7 @@ function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symb
   const { address } = useAccount();
   const [amount, setAmount] = useState("");
   const action = useAction();
-  const send = useSend();
+  const { send } = useSend();
   const putIn = useDeposit(desk);
   const proveDecryption = useDecryptPublicValues();
   const balance = useReadContract({
@@ -35,29 +36,36 @@ function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symb
   const readWithdrawal = useWithdrawalReader(desk);
   const unfinished = useUnfinishedWithdrawals(desk, token);
 
-  async function finalize(id: bigint, step: (text: string) => void) {
-    step("Waiting for the key network to prove the check");
+  async function finalize(id: bigint, step: Step) {
+    step("Zama is checking the amount against your balance");
     const [, , , approved] = await readWithdrawal(id);
-    const proof = await proveDecryption.mutateAsync([approved]);
-    step("Paying out");
-    await send({
+    const proof = await within(
+      proveDecryption.mutateAsync([approved]),
+      "Zama did not answer in 90 seconds. Your withdrawal is saved. Press \"Finish it\" in a moment",
+    );
+    await send(
+      {
       address: desk,
       abi: blindRFQAbi,
       functionName: "finalizeWithdrawal",
       args: [id, proof.abiEncodedClearValues, proof.decryptionProof],
-    });
+      },
+      { step, label: "Paying out, 2 of 2" },
+    );
     await unfinished.refetch();
-    if (proof.clearValues[approved] !== true) throw new Error("Refused: your balance is lower than the amount");
+    if (proof.clearValues[approved] !== true) throw new Notice("Refused: your balance is lower than the amount. Nothing was taken from it");
     return "Paid out to your wallet";
   }
 
   function withdraw() {
     action.run(async (step) => {
       const units = toUnits(amount);
-      step("Requesting withdrawal");
-      const receipt = await send({ address: desk, abi: blindRFQAbi, functionName: "requestWithdrawal", args: [token, units] });
+      const receipt = await send(
+        { address: desk, abi: blindRFQAbi, functionName: "requestWithdrawal", args: [token, units] },
+        { step, label: "Requesting the withdrawal, 1 of 2" },
+      );
       const [event] = parseEventLogs({ abi: blindRFQAbi, logs: receipt.logs, eventName: "WithdrawalRequested" });
-      if (!event) throw new Error("Withdrawal event missing from the receipt");
+      if (!event) throw new Notice("The withdrawal was requested. Reload the page and press \"Finish it\"");
       return finalize(event.args.withdrawalId, step);
     });
   }
@@ -65,7 +73,7 @@ function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symb
   return (
     <div className="token">
       <span className="symbol">{symbol}</span>
-      <Sealed handle={balance.data} />
+      <Sealed handle={balance.data} name={`your ${symbol} balance`} />
       <label>
         <span className="visually-hidden">{symbol} amount</span>
         <input inputMode="decimal" placeholder="Amount" value={amount} onChange={(event) => setAmount(event.target.value)} />
@@ -78,7 +86,7 @@ function TokenRow({ desk, token, symbol }: { desk: Address; token: Address; symb
       </button>
       {unfinished.ids.map((id) => (
         <p key={id.toString()} className="status">
-          Withdrawal {id.toString()} was started and not paid out.{" "}
+          Withdrawal {id.toString()} was started and not paid out. The amount is set aside for you.{" "}
           <button type="button" className="link" disabled={action.busy} onClick={() => action.run((step) => finalize(id, step))}>
             Finish it
           </button>
@@ -117,7 +125,7 @@ function useUnfinishedWithdrawals(desk: Address, token: Address) {
 function useWithdrawalReader(desk: Address) {
   const client = usePublicClient();
   return (id: bigint) => {
-    if (!client) throw new Error("No RPC client for this chain");
+    if (!client) throw new Notice("Connect a wallet first");
     return client.readContract({ address: desk, abi: blindRFQAbi, functionName: "getWithdrawal", args: [id] });
   };
 }

@@ -31,7 +31,7 @@ const STEPS = [
   {
     until: Infinity,
     title: "Tokens change hands",
-    text: "The winner gets the block, the others their money back.",
+    text: "The winner gets the block, the others their money back. If no bid reaches the minimum, everyone gets everything back.",
     chain: "Nothing, until someone withdraws",
   },
 ] as const;

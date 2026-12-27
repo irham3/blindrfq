@@ -1,12 +1,16 @@
 import { useState, type FormEvent } from "react";
-import { useEncrypt } from "@zama-fhe/react-sdk";
-import { useAccount } from "wagmi";
+import { useAccount, usePublicClient, useReadContract } from "wagmi";
 import { isAddress, type Address } from "viem";
+import { bscTestnet } from "viem/chains";
 import { blindRFQAbi } from "../abi/BlindRFQ";
 import type { Deployment } from "../lib/deployment";
 import { toUnits } from "../lib/amount";
+import { Notice } from "../lib/notice";
 import { useAction } from "../lib/useAction";
+import { useSeal } from "../lib/useSeal";
 import { useSend } from "../lib/useSend";
+import { Field } from "./Field";
+import { Sealed } from "./Sealed";
 import { Status } from "./Status";
 
 const MAX_MAKERS = 4;
@@ -14,9 +18,9 @@ const MAX_MAKERS = 4;
 function parseMakers(text: string): Address[] {
   const parts = text.split(/[\s,]+/).filter(Boolean);
   const makers = parts.filter((part) => isAddress(part));
-  if (makers.length !== parts.length) throw new Error("One of the buyer addresses is not valid");
-  if (new Set(makers.map((maker) => maker.toLowerCase())).size !== makers.length) throw new Error("The same buyer is invited twice");
-  if (makers.length === 0 || makers.length > MAX_MAKERS) throw new Error("Invite one to four buyers");
+  if (makers.length !== parts.length) throw new Notice("One of the buyer addresses is not valid");
+  if (new Set(makers.map((maker) => maker.toLowerCase())).size !== makers.length) throw new Notice("The same buyer is invited twice");
+  if (makers.length === 0 || makers.length > MAX_MAKERS) throw new Notice("Invite one to four buyers");
   return makers;
 }
 
@@ -35,32 +39,44 @@ export function NewRequest({ deployment, makers, onMakers, blocked, onOpened }: 
   const [floor, setFloor] = useState("298,000");
   const [minutes, setMinutes] = useState("10");
   const action = useAction();
-  const send = useSend();
-  const encrypt = useEncrypt();
+  const { send } = useSend();
+  const seal = useSeal(deployment.desk);
+  const client = usePublicClient({ chainId: bscTestnet.id });
+  const balance = useReadContract({
+    address: deployment.desk,
+    abi: blindRFQAbi,
+    functionName: "balanceOf",
+    args: address ? [address, deployment.base.address] : undefined,
+    query: { enabled: Boolean(address) },
+  });
 
   function submit(event: FormEvent) {
     event.preventDefault();
     action.run(async (step) => {
-      if (!address) throw new Error("Connect a wallet first");
+      if (!client) throw new Notice("Connect a wallet first");
       const invited = parseMakers(makers);
-      const values = [toUnits(size), toUnits(floor)].map((value) => ({ value, type: "euint64" as const }));
+      const values = [toUnits(size), toUnits(floor)];
       step("Locking size and minimum in your browser");
-      const sealed = await encrypt.mutateAsync({ values, contractAddress: deployment.desk, userAddress: address });
-      const [sealedSize, sealedFloor] = sealed.encryptedValues;
-      if (!sealedSize || !sealedFloor) throw new Error("Encryption returned no values");
-      const deadline = BigInt(Math.floor(Date.now() / 1000) + Number(minutes) * 60);
-      step("Opening the lot");
-      await send({
-        address: deployment.desk,
-        abi: blindRFQAbi,
-        functionName: "createRequest",
-        args: [
-          { baseToken: deployment.base.address, quoteToken: deployment.quote.address, deadline, makers: invited },
-          sealedSize,
-          sealedFloor,
-          sealed.inputProof,
-        ],
-      });
+      const { codes, proof } = await seal(values);
+      const [sealedSize, sealedFloor] = codes;
+      if (!sealedSize || !sealedFloor) throw new Notice("Zama returned no code. Nothing was sent. Try again");
+      // The contract goes by the time of the chain, not of this computer.
+      const { timestamp } = await client.getBlock();
+      const deadline = timestamp + BigInt(minutes) * 60n;
+      await send(
+        {
+          address: deployment.desk,
+          abi: blindRFQAbi,
+          functionName: "createRequest",
+          args: [
+            { baseToken: deployment.base.address, quoteToken: deployment.quote.address, deadline, makers: invited },
+            sealedSize,
+            sealedFloor,
+            proof,
+          ],
+        },
+        { step, label: "Opening the lot" },
+      );
       onOpened();
       return "The lot is open";
     });
@@ -71,22 +87,14 @@ export function NewRequest({ deployment, makers, onMakers, blocked, onOpened }: 
       <h2 id="new-title">New lot</h2>
       {!blocked && (
         <p className="hint">
-          Your {deployment.base.symbol} is deposited and ready to sell. <a href="#balances">See your balance</a>
+          Your {deployment.base.symbol} is deposited and ready to sell. Balance:{" "}
+          <Sealed handle={balance.data} name={`your ${deployment.base.symbol} balance`} />
         </p>
       )}
       <form onSubmit={submit}>
-        <label>
-          Block size ({deployment.base.symbol}), hidden
-          <input required inputMode="decimal" value={size} onChange={(event) => setSize(event.target.value)} />
-        </label>
-        <label>
-          Lowest total for the whole block ({deployment.quote.symbol}), hidden
-          <input required inputMode="decimal" value={floor} onChange={(event) => setFloor(event.target.value)} />
-        </label>
-        <label className="full">
-          Invited buyers, up to four addresses
-          <textarea required rows={3} placeholder="0x" spellCheck={false} value={makers} onChange={(event) => onMakers(event.target.value)} />
-        </label>
+        <Field label={`Block size (${deployment.base.symbol}), hidden`} value={size} onChange={setSize} check={toUnits} />
+        <Field label={`Lowest total for the whole block (${deployment.quote.symbol}), hidden`} value={floor} onChange={setFloor} check={toUnits} />
+        <Field label="Invited buyers, up to four addresses" value={makers} onChange={onMakers} check={parseMakers} list />
         <label>
           Minutes until bidding closes
           <input required type="number" min="2" max="1440" value={minutes} onChange={(event) => setMinutes(event.target.value)} />
@@ -95,7 +103,8 @@ export function NewRequest({ deployment, makers, onMakers, blocked, onOpened }: 
           Encrypt and open the lot
         </button>
         <p className="hint">
-          {makers.trim() === "" ? "Add at least one buyer first." : "The lot opens for these buyers only."} A block larger than your balance cannot sell.
+          {makers.trim() === "" ? "Add at least one buyer first." : "The lot opens for these buyers only."} A block larger than your balance cannot sell. Once
+          open, a lot cannot be changed or cancelled.
         </p>
         <Status action={action} />
       </form>

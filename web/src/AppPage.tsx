@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { AppFrame } from "./components/AppFrame";
+import { Recover } from "./components/Recover";
 import { deployment } from "./lib/deployment";
 
 const Desk = lazy(() => import("./Desk"));
@@ -17,8 +18,10 @@ function Waiting({ children }: { children: string }) {
 export function AppPage() {
   if (!deployment) return <Waiting>The contracts are not on BSC testnet yet, so there is nothing to trade here.</Waiting>;
   return (
-    <Suspense fallback={<Waiting>Opening the app. It needs JavaScript.</Waiting>}>
-      <Desk deployment={deployment} />
-    </Suspense>
+    <Recover>
+      <Suspense fallback={<Waiting>Opening the app. It needs JavaScript.</Waiting>}>
+        <Desk deployment={deployment} />
+      </Suspense>
+    </Recover>
   );
 }

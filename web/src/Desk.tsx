@@ -12,6 +12,7 @@ import { Lots } from "./components/Lots";
 import { NewRequest } from "./components/NewRequest";
 import { NextStepBar } from "./components/NextStepBar";
 import { TestMakers } from "./components/TestMakers";
+import { Undecided } from "./components/Undecided";
 import { wagmiConfig, zamaConfig } from "./config";
 import type { Deployment } from "./lib/deployment";
 import { VIEWS, lotIn, type View } from "./lib/routes";
@@ -170,6 +171,7 @@ function Workspace({ deployment, address }: Props & { address: Address }) {
           {HEADINGS[view].title}
         </h1>
         <p className="lead">{HEADINGS[view].lead}</p>
+        <Undecided account={address} />
         {view === "lots" ? (
           <Guide step={step} />
         ) : (

@@ -4,10 +4,13 @@ import type { Address } from "viem";
 import { blindRFQAbi } from "../abi/BlindRFQ";
 import type { Deployment } from "../lib/deployment";
 import { toUnits } from "../lib/amount";
+import { Notice, within } from "../lib/notice";
 import { testMaker } from "../lib/testMakers";
 import { useAction } from "../lib/useAction";
+import { Field } from "./Field";
 import { Status } from "./Status";
 
+const LATE = "Zama did not answer in 90 seconds. Try again in a moment";
 /** Around the example minimum of 298,000, so the second one wins. */
 const EXAMPLES = ["299,000", "301,500"];
 
@@ -39,7 +42,7 @@ export function TestMakerDesk({ deployment, id, makers, open, settled }: Props) 
         const name = `Test buyer ${makers.indexOf(address) + 1}`;
         const maker = testMaker(deployment.desk, address);
         step(`${name} locks its bid`);
-        const sealed = await maker.encrypt([amounts[index]!]);
+        const sealed = await within(maker.encrypt([amounts[index]!]), LATE);
         step(`${name} sends it`);
         await maker.send(deployment.desk, blindRFQAbi, "submitQuote", [id, sealed.encryptedValues[0], sealed.inputProof]);
       }
@@ -49,13 +52,13 @@ export function TestMakerDesk({ deployment, id, makers, open, settled }: Props) 
 
   function openResults() {
     action.run(async (step) => {
-      if (!client) throw new Error("No RPC client for this chain");
+      if (!client) throw new Notice("Connect a wallet first");
       const lines: string[] = [];
       for (const [index, address] of makers.entries()) {
         const name = `Test buyer ${index + 1}`;
         step(`${name} asks to read its own result`);
         const won = await client.readContract({ ...desk, functionName: "wonBy", args: [id, address] });
-        const result = await testMaker(deployment.desk, address).read(won);
+        const result = await within(testMaker(deployment.desk, address).read(won), LATE);
         lines.push(`${name}: ${result === true ? "won the block" : "did not win, refunded"}`);
       }
       setResults(lines);
@@ -70,15 +73,13 @@ export function TestMakerDesk({ deployment, id, makers, open, settled }: Props) 
         {waiting.map((maker) => {
           const index = makers.indexOf(maker);
           return (
-            <label key={maker}>
-              Bid of test buyer {index + 1} ({deployment.quote.symbol}, whole block)
-              <input
-                required
-                inputMode="decimal"
-                value={totals[index]}
-                onChange={(event) => setTotals(totals.map((total, i) => (i === index ? event.target.value : total)))}
-              />
-            </label>
+            <Field
+              key={maker}
+              label={`Bid of test buyer ${index + 1} (${deployment.quote.symbol}, whole block)`}
+              value={totals[index] ?? ""}
+              onChange={(value) => setTotals(totals.map((total, i) => (i === index ? value : total)))}
+              check={toUnits}
+            />
           );
         })}
         <button type="submit" className="btn white" disabled={action.busy}>
