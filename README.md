@@ -16,7 +16,7 @@
 
 ## Use it
 
-Open **https://blindrfq.pages.dev**. There is nothing to install. The [film](https://youtu.be/2cz_PSwzHDM) shows a sale in 2 minutes 11 seconds.
+Open **https://blindrfq.pages.dev**. There is nothing to install. The [film](https://youtu.be/nhd61rzBrPc) shows a sale in 2 minutes 14 seconds.
 
 - **Without a wallet:** under "Try an example", choose "I'm bidding", set a total and press "Seal my bid". Your browser encrypts it with Zama, which takes 20 to 30 seconds, and you see the code a contract would store. Nothing is sent to the contract.
 - **See the lots:** open [blindrfq.pages.dev/app](https://blindrfq.pages.dev/app). It lists every lot on BSC testnet, with the codes that everyone except the seller and the buyers sees. No wallet needed.
