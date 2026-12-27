@@ -9,6 +9,7 @@ import { fromUnits } from "../lib/amount";
 import { Notice } from "../lib/notice";
 import { useAction } from "../lib/useAction";
 import { isEmpty, useReveal } from "../lib/useReveal";
+import { useFunds } from "../lib/useFunds";
 import { useSeal } from "../lib/useSeal";
 import { useSend } from "../lib/useSend";
 import { useNow } from "../lib/useNow";
@@ -86,6 +87,7 @@ export function LotCard({ deployment, lot }: { deployment: Deployment; lot: Lot 
   const [total, setTotal] = useState("");
   const action = useAction();
   const { send } = useSend();
+  const checkFunds = useFunds(deployment.desk);
   const seal = useSeal(deployment.desk);
   const now = useNow();
   const desk = { address: deployment.desk, abi: blindRFQAbi } as const;
@@ -133,6 +135,7 @@ export function LotCard({ deployment, lot }: { deployment: Deployment; lot: Lot 
     event.preventDefault();
     action.run(async (step) => {
       const amount = affordable(total);
+      await checkFunds(deployment.quote, amount, step);
       step("Locking your bid in your browser");
       const { codes, proof } = await seal([amount]);
       const [sealedTotal] = codes;

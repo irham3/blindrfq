@@ -7,6 +7,7 @@ import type { Deployment } from "../lib/deployment";
 import { toUnits } from "../lib/amount";
 import { Notice } from "../lib/notice";
 import { useAction } from "../lib/useAction";
+import { useFunds } from "../lib/useFunds";
 import { useSeal } from "../lib/useSeal";
 import { useSend } from "../lib/useSend";
 import { Field } from "./Field";
@@ -40,6 +41,7 @@ export function NewRequest({ deployment, makers, onMakers, blocked, onOpened }: 
   const [minutes, setMinutes] = useState("10");
   const action = useAction();
   const { send } = useSend();
+  const checkFunds = useFunds(deployment.desk);
   const seal = useSeal(deployment.desk);
   const client = usePublicClient({ chainId: bscTestnet.id });
   const balance = useReadContract({
@@ -55,7 +57,9 @@ export function NewRequest({ deployment, makers, onMakers, blocked, onOpened }: 
     action.run(async (step) => {
       if (!client) throw new Notice("Connect a wallet first");
       const invited = parseMakers(makers);
-      const values = [toUnits(size), toUnits(floor)];
+      const block = toUnits(size);
+      const values = [block, toUnits(floor)];
+      await checkFunds(deployment.base, block, step);
       step("Locking size and minimum in your browser");
       const { codes, proof } = await seal(values);
       const [sealedSize, sealedFloor] = codes;
@@ -87,7 +91,7 @@ export function NewRequest({ deployment, makers, onMakers, blocked, onOpened }: 
       <h2 id="new-title">New lot</h2>
       {!blocked && (
         <p className="hint">
-          Your {deployment.base.symbol} is deposited and ready to sell. Balance:{" "}
+          You sell from the {deployment.base.symbol} you deposited. Balance:{" "}
           <Sealed handle={balance.data} name={`your ${deployment.base.symbol} balance`} />
         </p>
       )}
@@ -103,8 +107,8 @@ export function NewRequest({ deployment, makers, onMakers, blocked, onOpened }: 
           Encrypt and open the lot
         </button>
         <p className="hint">
-          {makers.trim() === "" ? "Add at least one buyer first." : "The lot opens for these buyers only."} A block larger than your balance cannot sell. Once
-          open, a lot cannot be changed or cancelled.
+          {makers.trim() === "" ? "Add at least one buyer first." : "The lot opens for these buyers only."} Once open, a lot cannot be
+          changed or cancelled.
         </p>
         <Status action={action} />
       </form>
