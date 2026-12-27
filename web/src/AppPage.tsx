@@ -7,7 +7,7 @@ const Desk = lazy(() => import("./Desk"));
 function Waiting({ children }: { children: string }) {
   return (
     <AppFrame>
-      <h1>Lots on the desk</h1>
+      <h1>Sell a block, or bid on one</h1>
       <p className="lead">{children}</p>
     </AppFrame>
   );
@@ -17,7 +17,7 @@ function Waiting({ children }: { children: string }) {
 export function AppPage() {
   if (!deployment) return <Waiting>The contracts are not on BSC testnet yet, so there is nothing to trade here.</Waiting>;
   return (
-    <Suspense fallback={<Waiting>Opening the desk. It needs JavaScript.</Waiting>}>
+    <Suspense fallback={<Waiting>Opening the app. It needs JavaScript.</Waiting>}>
       <Desk deployment={deployment} />
     </Suspense>
   );

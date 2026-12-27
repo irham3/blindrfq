@@ -6,8 +6,8 @@ import type { Address } from "viem";
 import { Account } from "./components/Account";
 import { AppFrame } from "./components/AppFrame";
 import { Balances } from "./components/Balances";
-import { Connect } from "./components/Connect";
 import { CopyButton } from "./components/CopyButton";
+import { Guide } from "./components/Guide";
 import { Lots } from "./components/Lots";
 import { NewRequest } from "./components/NewRequest";
 import { NextStepBar } from "./components/NextStepBar";
@@ -18,14 +18,19 @@ import { VIEWS, lotIn, type View } from "./lib/routes";
 import type { Role } from "./lib/sale";
 import { useAction } from "./lib/useAction";
 import { useLots } from "./lib/useLots";
-import { useNextStep } from "./lib/useNextStep";
+import { FULL_SALE_GAS, ONE_STEP_GAS, useNextStep } from "./lib/useNextStep";
 import { useView } from "./lib/useView";
 
 const invited = lotIn(location.search);
-const queryClient = new QueryClient();
+/** One retry: viem and the Zama SDK already repeat a failed request themselves. */
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 
+const START = {
+  title: "Sell a block, or bid on one",
+  lead: "Invite buyers, collect sealed bids and settle with the best one. Outsiders never see the size, the bids or the price. Everything here is free test money.",
+};
 const HEADINGS: Record<View, { title: string; lead: string }> = {
-  lots: { title: "Lots on the desk", lead: "Sellers, buyers and closing times are public. Sizes, bids and prices are codes to everyone else." },
+  lots: START,
   sell: { title: "Sell a block", lead: "Only you and the buyers you invite can read the size. Only you can read your minimum." },
   bid: { title: "Bid on a block", lead: "Your bid is encrypted before it leaves this browser. Losing bids are refunded." },
   mine: { title: "My lots", lead: "The lots you are selling. When bidding closes, pick the winner and read your price." },
@@ -37,31 +42,39 @@ interface Props {
   deployment: Deployment;
 }
 
-/** What anyone can read. An invitation comes first, so the buyer sees the lot before connecting. */
+function DeskHeading() {
+  return (
+    <div className="desk-heading">
+      <h2>All lots</h2>
+      <p className="hint">Sellers, buyers and closing times are public. Sizes, bids and prices are codes to everyone else.</p>
+    </div>
+  );
+}
+
+/** What a visitor without a wallet gets: the way in, then what anyone can read. An invitation shows only its own lot. */
 function PublicDesk({ deployment }: Props) {
   const [onlyInvited, setOnlyInvited] = useState(invited !== undefined);
-  const { lots, error } = useLots(deployment);
-  const step = useNextStep(deployment, undefined, useAction());
+  const { lots, ...read } = useLots(deployment);
+  const step = useNextStep(deployment, undefined, useAction(), FULL_SALE_GAS);
   const shown = onlyInvited ? lots?.filter(({ id }) => id === invited) : lots;
   return (
     <AppFrame>
-      <div className="public-desk">
-        <div className="desk-view">
-          <h1>{onlyInvited ? `You are invited to lot ${invited}` : HEADINGS.lots.title}</h1>
-          <p className="lead">{onlyInvited ? "Connect the wallet the seller invited, then enter your bid." : HEADINGS.lots.lead}</p>
-          <Lots
-            deployment={deployment}
-            lots={shown}
-            error={error}
-            empty={onlyInvited ? `Lot ${invited} is not on this desk. Ask the seller for the link again.` : "No lots yet. Connect a wallet and sell the first block."}
-          />
-          {onlyInvited && (
-            <button type="button" className="btn dark" onClick={() => setOnlyInvited(false)}>
-              Show every lot
-            </button>
-          )}
-        </div>
-        {step && <Connect step={step} />}
+      <div className="desk-view">
+        <h1>{onlyInvited ? `You are invited to lot ${invited}` : START.title}</h1>
+        <p className="lead">{onlyInvited ? "Connect the wallet the seller invited, then enter your bid." : START.lead}</p>
+        <Guide step={step} />
+        {!onlyInvited && <DeskHeading />}
+        <Lots
+          deployment={deployment}
+          lots={shown}
+          {...read}
+          empty={onlyInvited ? `Lot ${invited} does not exist. Ask the seller for the link again.` : "No lots yet. Connect a wallet and sell the first block."}
+        />
+        {onlyInvited && (
+          <button type="button" className="btn dark" onClick={() => setOnlyInvited(false)}>
+            Show every lot
+          </button>
+        )}
       </div>
     </AppFrame>
   );
@@ -75,12 +88,12 @@ function Sell({ deployment, blocked }: Props & { blocked: boolean }) {
   return (
     <div className="sheets">
       <NewRequest deployment={deployment} makers={makers} onMakers={setMakers} blocked={blocked} onOpened={() => (location.hash = "#mine")} />
-      <TestMakers deployment={deployment} onInvite={(buyers) => setMakers((typed) => withBuyers(typed, buyers))} />
+      <TestMakers deployment={deployment} invited={makers} onInvite={(buyers) => setMakers((typed) => withBuyers(typed, buyers))} />
     </div>
   );
 }
 
-function Bid({ deployment, address, lots, error }: Props & ReturnType<typeof useLots> & { address: Address }) {
+function Bid({ deployment, address, lots, ...read }: Props & ReturnType<typeof useLots> & { address: Address }) {
   const mine = lots?.filter(({ buyers }) => buyers.includes(address));
   const uninvited = lots && invited !== undefined && !mine?.some(({ id }) => id === invited);
   return (
@@ -89,14 +102,14 @@ function Bid({ deployment, address, lots, error }: Props & ReturnType<typeof use
         <p className="failed">
           {lots.some(({ id }) => id === invited)
             ? `The seller did not invite this wallet to lot ${invited}. Send them your address and ask for a new lot.`
-            : `Lot ${invited} is not on this desk. Ask the seller for the link again.`}
+            : `Lot ${invited} does not exist. Ask the seller for the link again.`}
         </p>
       )}
       {!(uninvited && mine?.length === 0) && (
         <Lots
           deployment={deployment}
           lots={mine}
-          error={error}
+          {...read}
           empty="No seller has invited this wallet yet. Send them your address and they send back a link."
         />
       )}
@@ -106,16 +119,23 @@ function Bid({ deployment, address, lots, error }: Props & ReturnType<typeof use
 }
 
 function ViewBody({ deployment, address, view, blocked }: Props & { address: Address; view: View; blocked: boolean }) {
-  const { lots, error } = useLots(deployment);
+  const { lots, ...read } = useLots(deployment);
   if (view === "sell") return <Sell deployment={deployment} blocked={blocked} />;
-  if (view === "bid") return <Bid deployment={deployment} address={address} lots={lots} error={error} />;
+  if (view === "bid") return <Bid deployment={deployment} address={address} lots={lots} {...read} />;
   if (view === "balances") return <Balances deployment={deployment} />;
-  if (view === "lots") return <Lots deployment={deployment} lots={lots} error={error} empty="No lots yet. Sell the first block." />;
+  if (view === "lots") {
+    return (
+      <>
+        <DeskHeading />
+        <Lots deployment={deployment} lots={lots} {...read} empty="No lots yet. Sell the first block." />
+      </>
+    );
+  }
   return (
     <Lots
       deployment={deployment}
       lots={lots?.filter(({ seller }) => seller === address)}
-      error={error}
+      {...read}
       empty="You have not sold anything here yet. Open a lot under Sell."
     />
   );
@@ -125,7 +145,7 @@ function Workspace({ deployment, address }: Props & { address: Address }) {
   const view = useView();
   const heading = useRef<HTMLHeadingElement>(null);
   const seen = useRef(view);
-  const step = useNextStep(deployment, SPENDS[view], useAction());
+  const step = useNextStep(deployment, SPENDS[view], useAction(), view === "mine" || view === "balances" ? ONE_STEP_GAS : FULL_SALE_GAS);
 
   useEffect(() => {
     if (seen.current === view) return;
@@ -150,10 +170,14 @@ function Workspace({ deployment, address }: Props & { address: Address }) {
           {HEADINGS[view].title}
         </h1>
         <p className="lead">{HEADINGS[view].lead}</p>
-        {step && (
-          <div className="sheet">
-            <NextStepBar step={step} />
-          </div>
+        {view === "lots" ? (
+          <Guide step={step} />
+        ) : (
+          step && (
+            <div className="sheet">
+              <NextStepBar step={step} />
+            </div>
+          )
         )}
         <ViewBody key={view} deployment={deployment} address={address} view={view} blocked={step !== undefined} />
       </div>

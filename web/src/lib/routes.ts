@@ -25,5 +25,6 @@ export const invitePath = (lot: bigint) => `/app?lot=${lot}#bid`;
 export function movedTo({ search, hash }: { search: string; hash: string }): string | undefined {
   const lot = lotIn(search);
   if (lot) return invitePath(lot);
+  if (hash === "#contract") return "/docs#contract";
   return hash === "#desk" ? "/app" : undefined;
 }

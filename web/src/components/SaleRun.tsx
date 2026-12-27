@@ -12,26 +12,26 @@ import { Say } from "./Say";
 const STEPS = [
   {
     until: 0.32,
-    title: "Bids are sealed on the buyer's computer",
-    text: "The browser encrypts the amount before it is sent, so the contract receives a code.",
+    title: "Bids are sealed in the browser",
+    text: "The contract receives a code.",
     chain: "One code for each bid",
   },
   {
     until: 0.58,
     title: "The contract compares them locked",
-    text: "It keeps the higher of two bids each time. The answer is encrypted too.",
+    text: "It keeps the higher of two codes each time.",
     chain: "Still only codes",
   },
   {
     until: 0.8,
     title: "One door opens, for the seller",
-    text: "After bidding closes, the seller's key reads the best bid and who sent it.",
+    text: "Only the seller reads the price and the winner.",
     chain: "That the sale is over",
   },
   {
     until: Infinity,
     title: "Tokens change hands",
-    text: "Buyer B gets the block and the others get their money back, on encrypted balances.",
+    text: "The winner gets the block, the others their money back.",
     chain: "Nothing, until someone withdraws",
   },
 ] as const;

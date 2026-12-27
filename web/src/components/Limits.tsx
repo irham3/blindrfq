@@ -21,14 +21,14 @@ const LABELS = TICKS.filter((amount) => amount % 50_000 === 0 && at(amount) < ST
 function verdict(amount: number): { title: string; text: string } {
   const gap = PRICE - amount;
   const share = (gap / PRICE) * 100;
-  if (gap === 0) return { title: "This is the price", text: "Everyone can now read what you sold for." };
+  if (gap === 0) return { title: "This is the price", text: "Everyone knows it now." };
   if (share <= 3) {
     const off = share < 0.1 ? "less than 0.1%" : `${share.toFixed(1)}%`;
-    return { title: "Gives the price away", text: `Only ${money(gap)} tUSD from the real price, ${off} off. Take out less, later.` };
+    return { title: "Gives the price away", text: `${off} off. Take out less, later.` };
   }
   if (share <= 15)
-    return { title: "A strong hint", text: `${share.toFixed(1)}% below the price. Anyone guessing starts close. A smaller round amount says less.` };
-  return { title: "Hard to match to the price", text: `${share.toFixed(1)}% below the price. It shows you had at least this much, and little else.` };
+    return { title: "A strong hint", text: `${share.toFixed(1)}% below the price. A smaller round amount says less.` };
+  return { title: "Hard to match to the price", text: `${share.toFixed(1)}% below the price.` };
 }
 
 function Caliper({ amount, onDrag }: { amount: number; onDrag: (amount: number) => void }) {
@@ -84,9 +84,9 @@ export function Limits() {
   return (
     <section className="limits" id="limits" aria-labelledby="limits-title">
       <div className="wrap">
-        <h2 id="limits-title">Withdrawals are public, so don't take out the exact price</h2>
+        <h2 id="limits-title">Don't withdraw the exact price</h2>
         <p className="sub">
-          You sold for {money(PRICE)} tUSD and only you know it. Drag the caliper to see how much a withdrawal gives away.
+          Withdrawals are public. Drag the caliper to see how much one gives away.
         </p>
         <div className="bench">
           <Caliper amount={amount} onDrag={setAmount} />
@@ -103,20 +103,9 @@ export function Limits() {
             </p>
           </div>
         </div>
-        <dl className="facts">
-          <div>
-            <dt>Always public</dt>
-            <dd>Who sells, who is invited, the two tokens, the closing time and every deposit.</dd>
-          </div>
-          <div>
-            <dt>Up to four buyers</dt>
-            <dd>The seller picks them for each sale. On equal bids, the earlier one wins.</dd>
-          </div>
-          <div>
-            <dt>Prototype</dt>
-            <dd>It runs on BSC testnet with test tokens. Nobody has audited the contract.</dd>
-          </div>
-        </dl>
+        <p className="plain">
+          A prototype with test tokens, not audited. <a href="/docs#limits">All limits</a>
+        </p>
       </div>
     </section>
   );

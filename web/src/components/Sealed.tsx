@@ -7,6 +7,7 @@ import type { Hex } from "viem";
 import { deployment } from "../lib/deployment";
 import { fromUnits } from "../lib/amount";
 import { explain } from "../lib/explain";
+import { Slow } from "./Slow";
 
 gsap.registerPlugin(useGSAP);
 
@@ -72,6 +73,7 @@ export function Sealed({ handle, format, wins = false }: Props) {
       <button type="button" className="link" onClick={unseal} disabled={pending}>
         {pending ? "Opening" : error ? "Retry" : "Read"}
       </button>
+      {pending && <Slow />}
       {error && <span className="failed">{explain(error)}</span>}
     </span>
   );

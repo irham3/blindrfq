@@ -1,7 +1,7 @@
 import { MemoryStorage, ZamaSDK, type RelayerConfig } from "@zama-fhe/sdk";
 import { bscTestnet as zamaBscTestnet } from "@zama-fhe/sdk/chains";
 import { createConfig } from "@zama-fhe/sdk/viem";
-import { createPublicClient, createWalletClient, http, type Abi, type Address, type Hex, type TransactionReceipt } from "viem";
+import { createPublicClient, createWalletClient, fallback, http, type Abi, type Address, type Hex, type TransactionReceipt } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { bscTestnet } from "viem/chains";
 import { blindRFQAbi } from "../abi/BlindRFQ.ts";
@@ -12,6 +12,8 @@ interface Options {
   privateKey: Hex;
   desk: Address;
   rpcUrl: string;
+  /** Asked when the first node refuses. */
+  backupRpcUrl?: string;
   relayer: RelayerConfig;
   onMined?: (step: string, receipt: TransactionReceipt) => void;
   /** Price per gas for every transaction. The node's suggestion when left out. */
@@ -21,9 +23,10 @@ interface Options {
 }
 
 /** Someone trading with a key held in code: a test maker in the browser, or any party in `scripts/sale.ts`. */
-export function createParty({ privateKey, desk, rpcUrl, relayer, onMined, gasPrice, timeout }: Options) {
+export function createParty({ privateKey, desk, rpcUrl, backupRpcUrl, relayer, onMined, gasPrice, timeout }: Options) {
   const account = privateKeyToAccount(privateKey);
-  const transport = http(rpcUrl, { retryCount: 5, timeout });
+  const node = (url: string) => http(url, { retryCount: 5, timeout });
+  const transport = backupRpcUrl ? fallback([node(rpcUrl), node(backupRpcUrl)]) : node(rpcUrl);
   const chain = createPublicClient({ chain: bscTestnet, transport });
   const wallet = createWalletClient({ account, chain: bscTestnet, transport });
   const fees = gasPrice === undefined ? {} : { maxFeePerGas: gasPrice, maxPriorityFeePerGas: gasPrice };

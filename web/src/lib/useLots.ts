@@ -38,5 +38,7 @@ export function useLots({ desk, base, quote }: Deployment) {
     return [{ id: BigInt(total - offset), seller, buyers, deadline: Number(deadline), settled }];
   });
   const known = count.data === undefined ? undefined : total === 0 ? [] : lots;
-  return { lots: known, error: count.failureReason ?? unread ?? reads.failureReason };
+  // Reads of single lots do not run while there are none, so the count then says when the desk was read.
+  const readAt = reads.dataUpdatedAt || count.dataUpdatedAt;
+  return { lots: known, readAt, error: count.failureReason ?? unread ?? reads.failureReason };
 }

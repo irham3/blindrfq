@@ -92,12 +92,6 @@
 .desk-view > :is(.sheet, .sheets, .lots) {
   width: 100%;
 }
-.public-desk {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 32px;
-  align-items: start;
-}
 .sheets {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -115,18 +109,65 @@
 .desk-view > .balances {
   max-width: 680px;
 }
-.connect {
-  position: sticky;
-  top: calc(var(--nav) + 32px);
+/* The way in: the boxes stand beside the steps, and the current step carries the button. */
+.guide {
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 16px 32px;
 }
-.connect img {
-  width: calc(100% + 48px);
-  height: auto;
-  aspect-ratio: 2;
-  margin: -24px -24px 4px;
-  border-radius: 14px 14px 0 0;
+.guide img {
+  grid-row: 1 / 3;
+  width: calc(100% + 24px);
+  height: calc(100% + 48px);
+  min-height: 0;
+  margin: -24px 0 -24px -24px;
+  border-radius: 14px 0 0 14px;
   object-fit: cover;
   object-position: 50% 52%;
+}
+.guide > ol {
+  display: grid;
+  gap: 18px;
+  padding: 0;
+  list-style: none;
+}
+.guide li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 14px;
+}
+.guide li > div {
+  display: grid;
+  gap: 4px;
+}
+.guide li h3 {
+  color: var(--t2);
+  font-size: 17px;
+  line-height: 32px;
+}
+.guide li[aria-current] h3 {
+  color: #fff;
+}
+.guide .next-step {
+  margin-top: 8px;
+}
+/* Numbers sit on the name plates of the boxes. */
+.guide .number {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  border-radius: 3px;
+  background: var(--g3);
+  color: var(--t2);
+  font: 600 15px var(--mono);
+}
+.guide li[aria-current] .number {
+  background: #cfcfcd;
+  color: var(--ink);
+}
+.desk-heading {
+  display: grid;
+  gap: 6px;
+  margin-top: 20px;
 }
 .app form {
   display: grid;
@@ -241,6 +282,14 @@ form.inline label {
   background: var(--red);
   color: #190702;
 }
+.slow {
+  color: var(--t2);
+  font-size: 14px;
+}
+.outcome {
+  font-size: 17px;
+  line-height: 1.9;
+}
 .muted,
 .hint {
   color: var(--t2);
@@ -329,9 +378,9 @@ form.inline label {
   }
 }
 @media (max-width: 860px) {
-  .public-desk {
-    grid-template-columns: minmax(0, 1fr) 280px;
-    gap: 20px;
+  .guide {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 14px 20px;
   }
 }
 @media (max-height: 560px) {
@@ -341,8 +390,15 @@ form.inline label {
   .app h1 {
     font-size: 28px;
   }
-  .connect img {
-    display: none;
+  .guide {
+    padding-block: 16px;
+  }
+  .guide img {
+    margin-block: -16px;
+    height: calc(100% + 32px);
+  }
+  .guide > ol {
+    gap: 10px;
   }
 }
 @media (max-width: 639px) {
@@ -354,21 +410,20 @@ form.inline label {
   }
   .app form,
   .sheets,
-  .public-desk {
+  .guide {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .connect {
-    position: static;
-    order: -1;
   }
   .sheet,
   .lot {
     padding: 18px 16px;
   }
-  .connect img {
+  .guide img {
+    grid-row: auto;
     width: calc(100% + 32px);
+    height: auto;
     margin: -18px -16px 2px;
-    aspect-ratio: 3;
+    border-radius: 14px 14px 0 0;
+    aspect-ratio: 3.6;
   }
   .app-bar .wrap {
     gap: 8px 12px;

@@ -12,9 +12,8 @@ import { Status } from "./Status";
 const GAS = parseEther("0.0003");
 
 /** Lets one person try the whole desk: two buyers whose keys live in this browser. */
-export function TestMakers({ deployment, onInvite }: { deployment: Deployment; onInvite: (makers: Address[]) => void }) {
+export function TestMakers({ deployment, invited, onInvite }: { deployment: Deployment; /** The invitation list as typed. */ invited: string; onInvite: (makers: Address[]) => void }) {
   const [makers, setMakers] = useState(() => testMakerAddresses(deployment.desk));
-  const [ready, setReady] = useState(false);
   const action = useAction();
   const client = usePublicClient();
   const { mutateAsync: sendTransaction } = useSendTransaction();
@@ -34,30 +33,29 @@ export function TestMakers({ deployment, onInvite }: { deployment: Deployment; o
         step(`Depositing test ${deployment.quote.symbol} for ${name}`);
         await testMaker(deployment.desk, address).deposit(deployment.quote.address, TEST_MAKER_FUNDS);
       }
-      setReady(true);
       onInvite(addresses);
+      return "Both have money and are on your invitation list. Now open the lot.";
     });
   }
 
   return (
     <section className="sheet" aria-labelledby="test-makers-title">
-      <h2 id="test-makers-title">No second wallet?</h2>
+      <h2 id="test-makers-title">{makers.length > 0 ? "Your test buyers" : "No buyers yet?"}</h2>
       <p className="hint">
-        Create two test buyers in this browser. Your wallet sends each one 0.0003 tBNB for gas, and they bid with
-        their own throwaway keys and test {deployment.quote.symbol}. Never send them anything of value.
+        Make two test buyers in this browser and play them yourself: once the lot is open, you type their bids too. Your
+        wallet sends each one 0.0003 tBNB for fees. Never send them anything of value.
       </p>
       {makers.length > 0 && <p className="hint">Test buyers: {makers.map(shortAddress).join(", ")}</p>}
       <div className="inline">
         <button type="button" className="btn dark" onClick={prepare} disabled={action.busy}>
-          {makers.length > 0 ? "Top up the test buyers" : "Create test buyers"}
+          {action.busy ? "Preparing the test buyers" : makers.length > 0 ? "Top up the test buyers" : "Create test buyers"}
         </button>
-        {makers.length > 0 && !action.busy && (
+        {makers.length > 0 && !action.busy && !makers.every((maker) => invited.includes(maker)) && (
           <button type="button" className="btn dark" onClick={() => onInvite(makers)}>
             Invite them
           </button>
         )}
       </div>
-      {ready && <p className="hint">Both are funded and on the invitation list.</p>}
       <Status action={action} />
     </section>
   );

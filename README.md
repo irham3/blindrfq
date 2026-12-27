@@ -18,9 +18,9 @@
 
 Open **https://blindrfq.pages.dev**. There is nothing to install. The [film](https://youtu.be/2cz_PSwzHDM) shows a sale in 2 minutes 11 seconds.
 
-- **Without a wallet:** choose "I'm bidding", set a total and press "Seal my bid". Your browser encrypts it with Zama, which takes 20 to 30 seconds, and you see the code a contract would store. Nothing is sent to the contract.
+- **Without a wallet:** under "Try an example", choose "I'm bidding", set a total and press "Seal my bid". Your browser encrypts it with Zama, which takes 20 to 30 seconds, and you see the code a contract would store. Nothing is sent to the contract.
 - **See the lots:** open [blindrfq.pages.dev/app](https://blindrfq.pages.dev/app). It lists every lot on BSC testnet, with the codes that everyone except the seller and the buyers sees. No wallet needed.
-- **With a wallet:** connect it on the same page. One button walks you through the network, test BNB and test tokens, then you sell a block or bid on one. No second wallet is needed, because the app can create two test buyers.
+- **With a wallet:** press "Sell a block" or "Bid on a block". The app names each step: the wallet, test BNB, test tokens, then your lot or bid. No second wallet is needed, because the app can create two test buyers.
 
 Fees need about 0.001 test BNB. [BNB Chain's Telegram bot](https://t.me/bnbchain_official_bot) gives it for free. The [docs](https://blindrfq.pages.dev/docs) cover every step and compare the other sources.
 

@@ -1,7 +1,7 @@
 import { web } from "@zama-fhe/sdk/web";
 import { isHex, parseUnits, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAddress } from "viem/accounts";
-import { rpcUrl } from "../config";
+import { backupRpcUrl, rpcUrl } from "../config";
 import { DECIMALS } from "./amount";
 import { createParty, type Party } from "./party";
 
@@ -34,7 +34,7 @@ export function testMaker(desk: Address, address: Address): Party {
   if (known) return known;
   const privateKey = readKeys(desk).find((key) => privateKeyToAddress(key) === address);
   if (!privateKey) throw new Error("This browser does not hold that test maker");
-  const party = createParty({ privateKey, desk, rpcUrl, relayer: web() });
+  const party = createParty({ privateKey, desk, rpcUrl, backupRpcUrl, relayer: web() });
   parties.set(address, party);
   return party;
 }

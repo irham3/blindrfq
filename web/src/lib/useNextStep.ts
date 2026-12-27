@@ -10,10 +10,14 @@ import type { ActionState } from "./useAction";
 import { useDeposit } from "./useDeposit";
 
 /** Setting up, selling one lot and withdrawing used 0.0009 tBNB on 26 December 2026. */
-const ENOUGH_GAS = parseEther("0.001");
+export const FULL_SALE_GAS = "0.001";
+/** Enough to settle one lot or finish one withdrawal. */
+export const ONE_STEP_GAS = "0.0003";
+const PHONE = /Android|iPhone|iPad/;
 const NOTHING = `0x${"0".repeat(64)}`;
 
 export interface NextStep {
+  stage: "wallet" | "gas" | "tokens";
   /** Why the visitor cannot go on yet. */
   missing: string;
   label: string;
@@ -24,13 +28,15 @@ export interface NextStep {
   copy?: string;
   /** Where the other ways are described. */
   more?: { label: string; href: string };
+  /** What to press after coming back from the link. */
+  after?: { label: string; go: () => void };
 }
 
 /**
  * The one thing between this visitor and a real trade, or nothing when the wallet is ready.
  * Test tokens are only asked for when the visitor has a role that spends them.
  */
-export function useNextStep(deployment: Deployment, role: Role | undefined, action: ActionState): NextStep | undefined {
+export function useNextStep(deployment: Deployment, role: Role | undefined, action: ActionState, fees: string): NextStep | undefined {
   const { address, chainId, isReconnecting } = useAccount();
   const connect = useConnect();
   const network = useSwitchChain();
@@ -46,27 +52,42 @@ export function useNextStep(deployment: Deployment, role: Role | undefined, acti
     query: { enabled: Boolean(address && role) },
   });
 
-  if (isReconnecting && !address) return { missing: "Looking for the wallet you used last time.", label: "Connect wallet", busy: true, go: () => {} };
+  if (isReconnecting && !address) return { stage: "wallet", missing: "Looking for the wallet you used last time.", label: "Connect wallet", busy: true, go: () => {} };
   const [connector] = connect.connectors;
   if (!("ethereum" in window) || !connector) {
-    return { missing: "This browser has no wallet. MetaMask is free. Install it and reload.", label: "Get MetaMask", go: "https://metamask.io/download/" };
+    return PHONE.test(navigator.userAgent)
+      ? {
+          stage: "wallet",
+          missing: "On a phone, this page runs inside the MetaMask app. If MetaMask is not installed yet, install it, come back and press this again.",
+          label: "Open in MetaMask",
+          go: `https://metamask.app.link/dapp/${location.host}${location.pathname}${location.search}${location.hash}`,
+        }
+      : {
+          stage: "wallet",
+          missing: "This browser has no wallet yet. MetaMask is a free extension. Install it, then come back here.",
+          label: "Get MetaMask",
+          go: "https://metamask.io/download/",
+          after: { label: "I installed it, reload", go: () => location.reload() },
+        };
   }
   if (!address) {
     const refused = connect.error ? explain(connect.error) : undefined;
-    return { missing: refused ?? "Your wallet signs. Its keys never reach this page.", label: "Connect wallet", busy: connect.isPending, go: () => connect.connect({ connector }) };
+    return { stage: "wallet", missing: refused ?? "Your wallet opens and asks you to allow this page.", label: "Connect wallet", busy: connect.isPending, go: () => connect.connect({ connector }) };
   }
   if (chainId !== bscTestnet.id) {
     const refused = network.error ? explain(network.error) : undefined;
     return {
+      stage: "wallet",
       missing: refused ?? "Your wallet is on another network. This adds BSC testnet to it.",
       label: "Switch to BSC testnet",
       busy: network.isPending,
       go: () => network.switchChain({ chainId: bscTestnet.id }),
     };
   }
-  if (gas.data && gas.data.value < ENOUGH_GAS) {
+  if (gas.data && gas.data.value < parseEther(fees)) {
     return {
-      missing: "You need about 0.001 tBNB for fees. BNB Chain's Telegram bot costs nothing, and this page sees the tBNB arrive. Web faucets ask for real coins in the wallet first.",
+      stage: "gas",
+      missing: `You need about ${fees} tBNB for fees. Copy the message, send it to BNB Chain's free Telegram bot, and this page sees the tBNB arrive.`,
       label: "Open the Telegram bot",
       go: "https://t.me/bnbchain_official_bot",
       more: { label: "Compare all sources", href: "/docs#gas" },
@@ -76,7 +97,8 @@ export function useNextStep(deployment: Deployment, role: Role | undefined, acti
   if (role && held.data === NOTHING) {
     const amount = `${Number(token.amount).toLocaleString("en-US")} ${token.symbol}`;
     return {
-      missing: action.message || `The desk holds none of your ${token.symbol}. Mint some here, with no real value. Three confirmations.`,
+      stage: "tokens",
+      missing: action.message || `${token.symbol} is the test token you ${role === "seller" ? "sell" : "pay with"}. Minting is free. Your wallet asks three times.`,
       label: `Mint ${amount}`,
       busy: action.busy,
       go: () => action.run((step) => deposit(token.address, toUnits(token.amount), step)),

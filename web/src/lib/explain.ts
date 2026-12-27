@@ -5,7 +5,7 @@ const REASONS: Record<string, string> = {
   AlreadySettled: "Someone closed this sale already",
   DeadlineInPast: "The closing time has already passed",
   DeadlineTooFar: "Bidding can stay open for one day at most",
-  DepositCapExceeded: "The desk cannot hold that much of this token",
+  DepositCapExceeded: "BlindRFQ cannot hold that much of this token",
   DuplicateMaker: "The same buyer is invited twice",
   NotInvited: "This wallet was not invited to bid",
   QuotingClosed: "Bidding on this lot has closed",
@@ -28,6 +28,7 @@ export function explain(error: unknown): string {
   }
   // Browsers word a dead connection differently. Everything that is not the chain goes to Zama.
   if (/^fetch .* failed|failed to fetch|networkerror|load failed/i.test(error.message)) return "Zama's servers are not answering. Try again in a moment";
+  if (/(http|status)\D{0,8}(429|5\d\d)/i.test(error.message)) return "Zama's servers are busy. Try again in a moment";
   if (/relayer rejected/i.test(error.message)) return "Zama refused this request. Try again in a moment";
   if (/rejected|denied/i.test(error.message)) return "You declined it in your wallet, so nothing was sent";
   return error.message.split("\n")[0] ?? "Something went wrong. Try again";

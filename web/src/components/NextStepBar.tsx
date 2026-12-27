@@ -14,7 +14,12 @@ export function NextStepBar({ step }: { step: NextStep }) {
           {step.label}
         </button>
       )}
-      {step.copy && <CopyButton text={step.copy} label="Copy the request" />}
+      {step.after && (
+        <button type="button" className="btn dark" onClick={step.after.go}>
+          {step.after.label}
+        </button>
+      )}
+      {step.copy && <CopyButton text={step.copy} label="Copy the message" />}
       <p role="status">
         {step.missing}
         {step.more && (

@@ -39,6 +39,8 @@
         <a href="#gas">Get test BNB</a>
         <a href="#read">Who can read what</a>
         <a href="#limits">Limits</a>
+        <a href="#contract">How bids are compared</a>
+        <a href="#lot-1">A real sale</a>
         <a href="#contracts">Contracts</a>
         <a href="#code">Read a lot from code</a>
       </nav>
@@ -51,11 +53,11 @@
 
         <h2 id="sell">Sell a block</h2>
         <ol>
-          <li><a href="/app">Open the app</a>, connect your wallet and choose "Sell". The button at the top takes you through the network, test BNB and test tokens.</li>
+          <li><a href="/app">Open the app</a>, connect your wallet and choose "Sell". The page takes you through the network, test BNB and test tokens.</li>
           <li>Enter the block size and the lowest total you accept. Both are encrypted in your browser.</li>
-          <li>Paste the addresses of up to four buyers. If you have none, "Create test buyers" makes two in your browser.</li>
+          <li>Paste the addresses of up to four buyers. If you have none, "Create test buyers" makes two in your browser, and you type their bids yourself.</li>
           <li>Open the lot. It appears under "My lots", where you copy the invite link for your buyers.</li>
-          <li>When bidding closes, anyone can press "Pick the winner". Then press "Read" to see your price and buyer.</li>
+          <li>When bidding closes, anyone can press "Pick the winner". Then press "Show price and winner".</li>
           <li>Withdraw under "Balances". The amount you take out is public, so avoid the exact price.</li>
         </ol>
 
@@ -103,6 +105,7 @@
         <ul>
           <li>This is a prototype on a test network. Nobody has audited the contract.</li>
           <li>A buyer who withdraws the whole block right after a sale hints that they won. A large deposit just before a lot hints at its size.</li>
+          <li>The seller picks up to four buyers for each sale. On equal bids, the earlier one wins.</li>
           <li>The seller always sells the first token of the pair, so the direction of the trade is public.</li>
           <li>Reading an amount and paying out a withdrawal depend on Zama's servers. When they are down, funds stay in the contract until they answer.</li>
         </ul>
@@ -110,6 +113,31 @@
           The <a href="https://github.com/irham3/blindrfq/blob/main/THREAT-MODEL.md">threat model</a> covers the rest.
           Zama runs its own <a href="https://www.zama.org/post/announcing-zama-confidential-rfq-private-beta">Confidential RFQ</a>
           on Ethereum in private beta. That one uses approved makers and hides the direction. Here the seller picks the buyers.
+        </p>
+
+        <h2 id="contract">How bids are compared</h2>
+        <p>Each new bid is checked against the best one so far. Both stay encrypted, and so does the answer.</p>
+        <pre tabindex="0"><code>ebool better = FHE.gt(quote, r.best);
+r.best = FHE.select(better, quote, r.best);
+r.bestIndex = FHE.select(better, FHE.asEuint8(index), r.bestIndex);</code></pre>
+        <p>Zama limits how much encrypted work fits in one transaction. The contract tests measure each step against that limit.</p>
+        <div class="table" role="region" aria-label="Encrypted work per step" tabindex="0">
+          <table>
+            <thead><tr><th>Step</th><th>Share of the limit</th></tr></thead>
+            <tbody>
+              <tr><td>Open a lot</td><td>1.8%</td></tr>
+              <tr><td>Send a bid</td><td>3.1%</td></tr>
+              <tr><td>Settle with four bids</td><td>15.5%</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="lot-1">A real sale</h2>
+        <p>
+          Lot 1 was sold on 26 December 2026, with four buyers. The seller <a href="https://testnet.bscscan.com/tx/0x0e0f7780e54f41bd5b082ff4d3d8bb6cd7352aa7aa554d5ea3f7fdd011f4a8e6">opened it</a>,
+          <a href="https://testnet.bscscan.com/tx/0xe4e2e1fe2123c13bbe3998411cbabb38ca0759929f7c46b7e7c4af40e4163004">settled it</a> and then
+          <a href="https://testnet.bscscan.com/tx/0xaa25c58d5ecd4afc8f2a7f89b4e75f097a74bf1b2fdb8726153b7d7539720b16">withdrew</a> 100,000 tUSD, a number that does not match the price.
+          The <a href="https://github.com/irham3/blindrfq/blob/main/docs/testnet-run.json">full list</a> has all 27 transactions.
         </p>
 
         <h2 id="contracts">Contracts</h2>
