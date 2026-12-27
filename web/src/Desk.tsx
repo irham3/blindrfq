@@ -17,6 +17,7 @@ import { wagmiConfig, zamaConfig } from "./config";
 import type { Deployment } from "./lib/deployment";
 import { VIEWS, lotIn, type View } from "./lib/routes";
 import type { Role } from "./lib/sale";
+import { testMakerAddresses } from "./lib/testMakers";
 import { useAction } from "./lib/useAction";
 import { useLots } from "./lib/useLots";
 import { FULL_SALE_GAS, ONE_STEP_GAS, useNextStep } from "./lib/useNextStep";
@@ -146,7 +147,9 @@ function Workspace({ deployment, address }: Props & { address: Address }) {
   const view = useView();
   const heading = useRef<HTMLHeadingElement>(null);
   const seen = useRef(view);
-  const step = useNextStep(deployment, SPENDS[view], useAction(), view === "mine" || view === "balances" ? ONE_STEP_GAS : FULL_SALE_GAS);
+  // Test buyers that exist already have their fees, so the seller needs no more than the next step costs.
+  const started = view === "mine" || view === "balances" || testMakerAddresses(deployment.desk).length > 0;
+  const step = useNextStep(deployment, SPENDS[view], useAction(), started ? ONE_STEP_GAS : FULL_SALE_GAS);
 
   useEffect(() => {
     if (seen.current === view) return;

@@ -34,7 +34,7 @@ export function useReveal(handles: readonly Hex[]) {
           "Your wallet has not answered. Open it, look for a waiting request, then try again",
           WALLET_LIMIT,
         );
-        return within(
+        return await within(
           sdk.decryption.decryptValues(handles.map((encryptedValue) => ({ encryptedValue, contractAddress: desk }))),
           "Zama did not answer in 90 seconds. Nothing changed on the chain. Try again in a moment",
         );

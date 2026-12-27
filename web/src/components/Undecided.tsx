@@ -14,7 +14,7 @@ type Decision = "confirmed" | "refused" | "lost";
 
 function news({ label, more }: Sent, decision: Decision): string {
   if (decision === "refused") return `Refused: ${label}. Only the fee was spent.`;
-  if (decision === "lost") return `Not sent: ${label}. BSC testnet does not know it, so nothing moved. If you sped it up in your wallet, look there.`;
+  if (decision === "lost") return `No longer on BSC testnet: ${label}. It was dropped, or replaced if you sped it up in your wallet. Check your lots and balances before you try again.`;
   return more ? `Confirmed: ${label}. Press the same button again and it goes on with the next step.` : `Confirmed: ${label}.`;
 }
 
