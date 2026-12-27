@@ -8,7 +8,8 @@ export function toUnits(text: string): bigint {
   const trimmed = text.trim().replace(/,(?=\d{3}(\D|$))/g, "");
   if (!/^\d+(\.\d{1,6})?$/.test(trimmed)) throw new Error("Enter a positive number with up to 6 decimals");
   const units = parseUnits(trimmed, DECIMALS);
-  if (units === 0n || units > MAX_UINT64) throw new Error("Amount is out of range");
+  if (units === 0n) throw new Error("Enter an amount above zero");
+  if (units > MAX_UINT64) throw new Error("That amount is too large for the desk");
   return units;
 }
 

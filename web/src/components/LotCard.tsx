@@ -108,6 +108,8 @@ export function LotCard({ deployment, lot }: { deployment: Deployment; lot: Lot 
       { ...desk, functionName: "quoteOf", args: [id, viewer] },
       { ...desk, functionName: "wonBy", args: [id, viewer] },
     ],
+    // Results appear when the sale settles, also when someone else settles it. Then these are read again.
+    scopeKey: settled ? "settled" : "open",
   });
   const sent = useReadContracts({
     contracts: buyers.map((buyer) => ({ ...desk, functionName: "hasQuoted" as const, args: [id, buyer] as const })),
@@ -182,6 +184,9 @@ export function LotCard({ deployment, lot }: { deployment: Deployment; lot: Lot 
           <button type="submit" className="btn white" disabled={action.busy}>
             Lock in my bid
           </button>
+          <p className="hint">
+            A bid above <a href="#balances">your balance in the desk</a> counts as zero.
+          </p>
         </form>
       )}
       {address && !open && !settled && (

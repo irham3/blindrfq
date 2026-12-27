@@ -67,12 +67,15 @@ function PublicDesk({ deployment }: Props) {
   );
 }
 
+/** Adds addresses to the invitation list without dropping what was typed there. */
+const withBuyers = (typed: string, buyers: Address[]) => [...new Set([...typed.split(/[\s,]+/).filter(Boolean), ...buyers])].join("\n");
+
 function Sell({ deployment, blocked }: Props & { blocked: boolean }) {
   const [makers, setMakers] = useState("");
   return (
     <div className="sheets">
       <NewRequest deployment={deployment} makers={makers} onMakers={setMakers} blocked={blocked} onOpened={() => (location.hash = "#mine")} />
-      <TestMakers deployment={deployment} onInvite={(buyers) => setMakers(buyers.join("\n"))} />
+      <TestMakers deployment={deployment} onInvite={(buyers) => setMakers((typed) => withBuyers(typed, buyers))} />
     </div>
   );
 }

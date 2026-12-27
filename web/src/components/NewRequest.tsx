@@ -15,6 +15,7 @@ function parseMakers(text: string): Address[] {
   const parts = text.split(/[\s,]+/).filter(Boolean);
   const makers = parts.filter((part) => isAddress(part));
   if (makers.length !== parts.length) throw new Error("One of the buyer addresses is not valid");
+  if (new Set(makers.map((maker) => maker.toLowerCase())).size !== makers.length) throw new Error("The same buyer is invited twice");
   if (makers.length === 0 || makers.length > MAX_MAKERS) throw new Error("Invite one to four buyers");
   return makers;
 }
@@ -87,6 +88,9 @@ export function NewRequest({ deployment, makers, onMakers, blocked, onOpened }: 
         <button type="submit" className="btn white" disabled={blocked || action.busy}>
           Encrypt and open the lot
         </button>
+        <p className="hint">
+          <a href="#balances">Your balance in the desk</a> must cover the block. If it does not, the lot opens with a size of 0 and cannot sell.
+        </p>
         <Status action={action} />
       </form>
     </section>

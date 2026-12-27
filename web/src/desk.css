@@ -136,7 +136,8 @@
 }
 .app form > button,
 .app form > .status,
-.app label.full {
+.app label.full,
+.app form > .hint {
   grid-column: 1 / -1;
 }
 .app label {
@@ -188,6 +189,9 @@
 }
 form.inline {
   display: flex;
+}
+form.inline > .hint {
+  flex-basis: 100%;
 }
 form.inline label {
   flex: 1 1 200px;

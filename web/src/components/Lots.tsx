@@ -19,7 +19,9 @@ export function Lots({ deployment, lots, error, empty }: Props) {
   const [shown, setShown] = useState(PAGE);
   if (!lots) {
     return error ? (
-      <p className="failed">Could not read the desk: {error.message.split("\n")[0]}</p>
+      <p className="failed" role="status">
+        BSC testnet is not answering, so the lots cannot be shown. This page keeps trying.
+      </p>
     ) : (
       <p className="muted">Reading the lots from BSC testnet</p>
     );

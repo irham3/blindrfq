@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { explain } from "./explain";
 
 export interface ActionState {
   busy: boolean;
@@ -19,10 +20,7 @@ export function useAction(): ActionState {
     step("Preparing");
     task(step)
       .then(() => setState({ busy: false, message: "Done", failed: false }))
-      .catch((error: unknown) => {
-        const text = error instanceof Error ? error.message.split("\n")[0] : "Something went wrong";
-        setState({ busy: false, message: text ?? "Something went wrong", failed: true });
-      })
+      .catch((error: unknown) => setState({ busy: false, message: explain(error), failed: true }))
       .finally(() => void queryClient.invalidateQueries());
   }
 
