@@ -18,30 +18,36 @@ export const isEmpty = (handle: Hex) => handle === NOTHING;
 export const refresh = (queryClient: QueryClient) =>
   queryClient.invalidateQueries({ predicate: ({ queryKey }) => queryKey[0] !== REVEAL });
 
-/** Opens encrypted values for the connected wallet once it asks. The wallet signs the first time, without a fee. */
-export function useReveal(handles: readonly Hex[]) {
+/** Opens encrypted values for the connected wallet. The wallet signs the first time, without a fee. */
+export function useOpen() {
   const sdk = useZamaSDK();
+  return async (handles: readonly Hex[]) => {
+    if (!deployment) throw new Notice("The contracts are not on BSC testnet yet");
+    const { desk } = deployment;
+    try {
+      await within(
+        sdk.permits.grantPermit([desk]),
+        "Your wallet has not answered. Open it, look for a waiting request, then try again",
+        WALLET_LIMIT,
+      );
+      return await within(
+        sdk.decryption.decryptValues(handles.map((encryptedValue) => ({ encryptedValue, contractAddress: desk }))),
+        "Zama did not answer in 90 seconds. Nothing changed on the chain. Try again in a moment",
+      );
+    } catch (error) {
+      throw new Notice(explain(error, "Zama could not open this. Nothing changed on the chain. Try again in a moment"), { cause: error });
+    }
+  };
+}
+
+/** Opens encrypted values once the visitor asks, and keeps them. */
+export function useReveal(handles: readonly Hex[]) {
+  const open = useOpen();
   const { address } = useAccount();
   const [asked, setAsked] = useState(false);
   const query = useQuery({
     queryKey: [REVEAL, address, ...handles],
-    queryFn: async () => {
-      if (!deployment) throw new Notice("The contracts are not on BSC testnet yet");
-      const { desk } = deployment;
-      try {
-        await within(
-          sdk.permits.grantPermit([desk]),
-          "Your wallet has not answered. Open it, look for a waiting request, then try again",
-          WALLET_LIMIT,
-        );
-        return await within(
-          sdk.decryption.decryptValues(handles.map((encryptedValue) => ({ encryptedValue, contractAddress: desk }))),
-          "Zama did not answer in 90 seconds. Nothing changed on the chain. Try again in a moment",
-        );
-      } catch (error) {
-        throw new Notice(explain(error, "Zama could not open this. Nothing changed on the chain. Try again in a moment"), { cause: error });
-      }
-    },
+    queryFn: () => open(handles),
     enabled: asked && handles.length > 0 && !handles.some(isEmpty),
     retry: false,
     staleTime: Infinity,
