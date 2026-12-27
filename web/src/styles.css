@@ -1468,9 +1468,11 @@ footer .owners {
   background: url(./assets/box/solo-empty.webp) calc(50% + 300px) 40% / min(660px, 52vw) auto no-repeat;
 }
 .lost h1 {
+  max-width: 10em;
   font-size: clamp(38px, 4.6vw, 60px);
 }
 .lost p {
+  max-width: 30em;
   color: #ced2d6;
   font-size: 17px;
 }
@@ -1479,5 +1481,17 @@ footer .owners {
     align-content: end;
     padding-bottom: 64px;
     background: url(./assets/box/solo-empty.webp) 50% 6vh / min(520px, 100vw) auto no-repeat;
+  }
+}
+/* A finger needs 44px. The text keeps its size. */
+@media (max-width: 767px) {
+  .brand,
+  footer nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .nav .btn {
+    height: 44px;
   }
 }

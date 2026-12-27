@@ -3,6 +3,7 @@ import { generatePrivateKey } from "viem/accounts";
 import { backupRpcUrl, rpcUrl } from "../config";
 import { toUnits } from "./amount";
 import { deployment } from "./deployment";
+import { Notice, within } from "./notice";
 import { createParty } from "./party";
 
 /**
@@ -11,10 +12,10 @@ import { createParty } from "./party";
  * Nothing goes to the contract, so it needs no wallet and no gas.
  */
 export async function sealBid(total: number): Promise<string> {
-  if (!deployment) throw new Error("The desk has no address on this network");
+  if (!deployment) throw new Notice("The contracts are not on BSC testnet yet");
   const party = createParty({ privateKey: generatePrivateKey(), desk: deployment.desk, rpcUrl, backupRpcUrl, relayer: web() });
-  const { encryptedValues } = await party.encrypt([toUnits(String(total))]);
+  const { encryptedValues } = await within(party.encrypt([toUnits(String(total))]), "Zama did not answer in 90 seconds");
   const [code] = encryptedValues;
-  if (!code) throw new Error("Encryption returned no value");
+  if (!code) throw new Notice("Zama returned no code");
   return code;
 }

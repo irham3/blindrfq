@@ -173,17 +173,19 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-  align-items: end;
+  align-items: start;
 }
 .app form > button,
 .app form > .status,
-.app label.full,
+.app .field.full,
 .app form > .hint {
   grid-column: 1 / -1;
 }
-.app label {
+.app label,
+.app .field {
   display: grid;
   gap: 6px;
+  align-content: start;
   color: var(--t2);
   font-size: 14.5px;
 }
@@ -207,7 +209,7 @@
   color: var(--t2);
 }
 .link {
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 4px;
   border: 0;
   background: none;
@@ -230,11 +232,12 @@
 }
 form.inline {
   display: flex;
+  align-items: end;
 }
 form.inline > .hint {
   flex-basis: 100%;
 }
-form.inline label {
+form.inline .field {
   flex: 1 1 200px;
 }
 .token {
@@ -434,8 +437,11 @@ form.inline label {
     margin-inline: -8px;
   }
   .app-bar nav a {
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 9px;
+  }
+  .app-bar .btn {
+    height: 44px;
   }
   .account {
     gap: 10px;

@@ -10,7 +10,11 @@ test("a dead connection names the side that is down", () => {
   assert.match(explain(new Error("Fetch https://relayer.example/v2/keyurl failed!")), /^Zama's servers are not answering/);
 });
 
-test("a refusal in the wallet says nothing was sent", () => {
+test("a refusal in the wallet says nothing happened", () => {
   const refused = new BaseError("write failed", { cause: new UserRejectedRequestError(new Error("no")) });
-  assert.match(explain(refused), /nothing was sent$/);
+  assert.match(explain(refused), /nothing happened$/);
+});
+
+test("an unknown error never shows its own text", () => {
+  assert.doesNotMatch(explain(new Error("Cannot read properties of undefined (reading 'x')")), /undefined/);
 });

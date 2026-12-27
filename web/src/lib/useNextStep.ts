@@ -8,13 +8,13 @@ import { explain } from "./explain";
 import type { Role } from "./sale";
 import type { ActionState } from "./useAction";
 import { useDeposit } from "./useDeposit";
+import { isEmpty } from "./useReveal";
 
 /** Setting up, selling one lot and withdrawing used 0.0009 tBNB on 26 December 2026. */
 export const FULL_SALE_GAS = "0.001";
 /** Enough to settle one lot or finish one withdrawal. */
 export const ONE_STEP_GAS = "0.0003";
 const PHONE = /Android|iPhone|iPad/;
-const NOTHING = `0x${"0".repeat(64)}`;
 
 export interface NextStep {
   stage: "wallet" | "gas" | "tokens";
@@ -49,7 +49,7 @@ export function useNextStep(deployment: Deployment, role: Role | undefined, acti
     functionName: "balanceOf",
     args: address ? [address, token.address] : undefined,
     chainId: bscTestnet.id,
-    query: { enabled: Boolean(address && role) },
+    query: { enabled: Boolean(address && role), refetchInterval: ({ state }) => (state.data ? false : 5000) },
   });
 
   if (isReconnecting && !address) return { stage: "wallet", missing: "Looking for the wallet you used last time.", label: "Connect wallet", busy: true, go: () => {} };
@@ -72,7 +72,9 @@ export function useNextStep(deployment: Deployment, role: Role | undefined, acti
   }
   if (!address) {
     const refused = connect.error ? explain(connect.error) : undefined;
-    return { stage: "wallet", missing: refused ?? "Your wallet opens and asks you to allow this page.", label: "Connect wallet", busy: connect.isPending, go: () => connect.connect({ connector }) };
+    return { stage: "wallet", missing: connect.isPending
+        ? "Answer in your wallet. If no window opened, click its icon, or reload this page."
+        : (refused ?? "Your wallet opens and asks you to allow this page."), label: "Connect wallet", busy: connect.isPending, go: () => connect.connect({ connector }) };
   }
   if (chainId !== bscTestnet.id) {
     const refused = network.error ? explain(network.error) : undefined;
@@ -82,6 +84,16 @@ export function useNextStep(deployment: Deployment, role: Role | undefined, acti
       label: "Switch to BSC testnet",
       busy: network.isPending,
       go: () => network.switchChain({ chainId: bscTestnet.id }),
+    };
+  }
+  const unread = !gas.data ? gas : role && !held.data ? held : undefined;
+  if (unread) {
+    return {
+      stage: gas.data ? "tokens" : "gas",
+      missing: unread.errorUpdateCount > 0 || unread.failureReason ? "BSC testnet is not answering. This page keeps trying." : "Reading your balance from BSC testnet.",
+      label: "Checking your wallet",
+      busy: true,
+      go: () => {},
     };
   }
   if (gas.data && gas.data.value < parseEther(fees)) {
@@ -94,11 +106,11 @@ export function useNextStep(deployment: Deployment, role: Role | undefined, acti
       copy: `I would like to get tBNB to my wallet ${address}`,
     };
   }
-  if (role && held.data === NOTHING) {
+  if (role && held.data && isEmpty(held.data)) {
     const amount = `${Number(token.amount).toLocaleString("en-US")} ${token.symbol}`;
     return {
       stage: "tokens",
-      missing: action.message || `${token.symbol} is the test token you ${role === "seller" ? "sell" : "pay with"}. Minting is free. Your wallet asks three times.`,
+      missing: action.message || `${token.symbol} is the test token you ${role === "seller" ? "sell" : "pay with"}. Minting is free. Your wallet asks up to three times.`,
       label: `Mint ${amount}`,
       busy: action.busy,
       go: () => action.run((step) => deposit(token.address, toUnits(token.amount), step)),

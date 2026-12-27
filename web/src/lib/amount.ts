@@ -1,4 +1,5 @@
 import { formatUnits, parseUnits } from "viem";
+import { Notice } from "./notice.ts";
 
 export const DECIMALS = 6;
 const MAX_UINT64 = 2n ** 64n - 1n;
@@ -6,10 +7,10 @@ const MAX_UINT64 = 2n ** 64n - 1n;
 /** Parse a user-typed token amount into base units, or throw a message fit to show. */
 export function toUnits(text: string): bigint {
   const trimmed = text.trim().replace(/,(?=\d{3}(\D|$))/g, "");
-  if (!/^\d+(\.\d{1,6})?$/.test(trimmed)) throw new Error("Enter a positive number with up to 6 decimals");
+  if (!/^\d+(\.\d{1,6})?$/.test(trimmed)) throw new Notice("Enter a positive number with up to 6 decimals");
   const units = parseUnits(trimmed, DECIMALS);
-  if (units === 0n) throw new Error("Enter an amount above zero");
-  if (units > MAX_UINT64) throw new Error("That amount is too large");
+  if (units === 0n) throw new Notice("Enter an amount above zero");
+  if (units > MAX_UINT64) throw new Notice("That amount is too large");
   return units;
 }
 

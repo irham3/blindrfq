@@ -86,7 +86,7 @@ export function Limits() {
       <div className="wrap">
         <h2 id="limits-title">Don't withdraw the exact price</h2>
         <p className="sub">
-          Withdrawals are public. Drag the caliper to see how much one gives away.
+          Everyone can see a withdrawal. Take out exactly what you were paid, and they know your price. Drag to compare other amounts.
         </p>
         <div className="bench">
           <Caliper amount={amount} onDrag={setAmount} />

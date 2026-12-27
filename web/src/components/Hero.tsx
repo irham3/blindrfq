@@ -154,7 +154,10 @@ export function Hero() {
           setSealed(code);
           play();
         },
-        () => asked === turn.current && setPhase("failed"),
+        (error: unknown) => {
+          console.error(error);
+          if (asked === turn.current) setPhase("failed");
+        },
       );
   }
 
@@ -182,7 +185,8 @@ export function Hero() {
             without showing the price
           </h1>
           <p>
-            Buyers send sealed bids. A contract on BNB Chain picks the highest one without reading any of them.
+            For companies and early holders selling a large amount of one token at once. The buyers you invite send sealed bids, and a contract on
+            BNB Chain picks the highest one without reading any of them.
           </p>
           <div className="start">
             <a className="btn white" href="/app#sell">
@@ -191,7 +195,7 @@ export function Hero() {
             <a className="btn dark" href="/app#bid">
               Bid on a block
             </a>
-            <span>Free test tokens on BSC testnet</span>
+            <span>Needs a browser wallet. Free test tokens, no real money</span>
           </div>
         </div>
 
@@ -255,7 +259,7 @@ export function Hero() {
           )}
           <p className="ticket-note">
             {selling ? (
-              "With the bids of a real testnet sale"
+              "Test tokens, with bids of a real testnet sale"
             ) : (
               <>
                 Encrypted here with <ZamaLogo />, not sent

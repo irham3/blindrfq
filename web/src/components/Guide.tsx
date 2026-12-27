@@ -44,7 +44,7 @@ export function Guide({ step }: { step: NextStep | undefined }) {
                 {title}
                 {index < current && <span className="visually-hidden">, done</span>}
               </h3>
-              {index >= current && <p className="hint">{why}</p>}
+              {(index > current || (index === current && step?.stage !== "gas")) && <p className="hint">{why}</p>}
               {index === current && action}
             </div>
           </li>
